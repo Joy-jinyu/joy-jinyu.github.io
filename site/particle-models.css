@@ -1,0 +1,16 @@
+:root {
+  --model-bg: #0b1015;
+  --model-ink: #eef0f3;
+  --model-line: #303743;
+  --model-book-accent: #c4a77d;
+  --model-market-accent: #68dfc2;
+  --model-market-down: #ec9e8a;
+  --model-blog-accent: #c6b8ef;
+  --model-notes-accent: #e6b98e;
+  --model-resume-accent: #a8d6ee;
+  --model-silver: #b2bac5;
+  --model-graphite: #383e48;
+  --model-vellum: #f2ede4;
+  --model-ivory: #f3e8d6;
+  --model-leather: #51332c;
+}

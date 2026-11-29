@@ -80,6 +80,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./particle-models.css">
 <style>
   :root {
     --bg: #050608; --ink: #eef0f3; --ink-rgb: 238, 240, 243;
@@ -144,6 +145,7 @@
   }
   nav a + a::before { content: "·"; margin-right: 0.2em; color: var(--ghost); -webkit-text-fill-color: var(--ghost); }
   .suggest.ready nav a, .suggest.done nav a { opacity: 1; filter: none; transform: none; }
+  .suggest.done nav a { color: var(--ai); background: none; }
   .suggest:not(.done) nav a { cursor: pointer; }
   .suggest.done nav a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: -2px; height: 1px; background: var(--ai); transition: right 0.35s var(--ease); }
   .suggest.done nav a:hover::after, .suggest.done nav a:focus-visible::after { right: 0; }
@@ -173,11 +175,26 @@
   .cursor.you.link b { transform: scale(1.08); }
   .cursor .say { position: absolute; left: 44px; top: 14px; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--soft); font: 400 10.5px/1 var(--mono); white-space: nowrap; opacity: 0; transform: translateX(-4px); transition: opacity 0.3s var(--ease), transform 0.3s var(--ease); }
   .cursor .say.on { opacity: 1; transform: none; }
-  @media (max-width: 640px) { .sign { right: 76px; } .suggest { flex-wrap: wrap; } }
+  .meteor-canvas { pointer-events: none; opacity: .52; filter: saturate(.66) blur(.04rem); }
+  .meteor-canvas[hidden] { display: none; }
+  .meteor-link:not([hidden]) {
+    position: fixed; display: grid; align-items: end; justify-items: center; padding-bottom: .25rem;
+    border-radius: .5rem; color: var(--ink); touch-action: manipulation;
+  }
+  .meteor-link span {
+    border-radius: 100vmax; padding: .32rem .65rem; background: var(--panel);
+    color: var(--soft); font: 500 .68rem/1 var(--mono);
+    opacity: 0; transition: opacity .2s var(--ease);
+  }
+  .meteor-link:is(:hover, :focus-visible) span { color: var(--ai); opacity: 1; }
+  .meteor-link:focus-visible { outline: 1px solid var(--ai); outline-offset: .18rem; }
+  @media (hover: none) { .meteor-link span { opacity: .82; } }
+  @media (max-width: 640px) { .sign { right: 76px; } .suggest, #nav { flex-wrap: wrap; } }
 </style>
 </head>
 <body>
 <canvas id="c" aria-hidden="true"></canvas>
+<div id="meteor-links"></div>
 <h1 class="sr">Pairwise</h1>
 <div class="sign">
   <b>Joy</b>
@@ -185,10 +202,11 @@
   <div class="suggest" id="suggest">
     <i class="caret" aria-hidden="true"></i>
     <nav aria-label="站点导航" id="nav">
-      <a href="/blog/" style="--i: 0" tabindex="-1">blog</a>
-      <a href="/notes/" style="--i: 1" tabindex="-1">notes</a>
-      <a href="/resume/" style="--i: 2" tabindex="-1">resume</a>
-      <a href="https://markdown.pairwise.site/lp/" style="--i: 3" tabindex="-1">pairdown</a>
+      <a href="/blog/" data-meteor="blog" style="--i: 0" tabindex="-1">blog</a>
+      <a href="/notes/" data-meteor="notes" style="--i: 1" tabindex="-1">notes</a>
+      <a href="/resume/" data-meteor="resume" style="--i: 2" tabindex="-1">resume</a>
+      <a href="https://markdown.pairwise.site/lp/" data-meteor="markdown" style="--i: 3" tabindex="-1">pairdown</a>
+      <a href="https://marketdeck.pairwise.site/" data-meteor="market" style="--i: 4" tabindex="-1">market</a>
     </nav>
     <span class="hint" id="hint"><span>accept</span><kbd>Tab</kbd></span>
   </div>
@@ -202,7 +220,8 @@
   const youEl = document.getElementById('you'), aiEl = document.getElementById('ai'), say = document.getElementById('say')
   const suggest = document.getElementById('suggest'), nav = document.getElementById('nav'), hint = document.getElementById('hint')
   const links = [...nav.querySelectorAll('a')]
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const motionPreference = matchMedia('(prefers-reduced-motion: reduce)')
+  const reduce = motionPreference.matches
   const fine = matchMedia('(pointer: fine)').matches
   let W, H, dpr, P = [], step, t0, wordBox = { x: 0, y: 0, w: 0, h: 0 }
   // 画布颜色，和 CSS 的 :root / [data-theme="light"] 对应；浅色下粒子用深墨色、高不透明度，否则在米白底上发灰
@@ -546,7 +565,11 @@
   document.documentElement.addEventListener('pointerleave', () => { you.live = false; youEl.classList.remove('on') })
 
   /* ---------- 入口：交互后 AI 写出补全，接受后才是链接 ---------- */
-  let woke = false, accepted = false
+  let woke = reduce, accepted = reduce
+  if (reduce) {
+    suggest.classList.add('done')
+    links.forEach((a) => a.removeAttribute('tabindex'))
+  }
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
   function caretPoint() { const r = suggest.getBoundingClientRect(); return { x: r.left + 4, y: r.top + r.height / 2 } }
   async function wake() {
@@ -575,7 +598,7 @@
       links.forEach((a, i) => a.style.setProperty('--p', Math.max(0, Math.min(1, k * (1 + 0.3 * (links.length - 1)) - i * 0.3)) * 100 + '%'))
       if (k < 1) return requestAnimationFrame(tick)
       suggest.classList.replace('ready', 'done')
-      links.forEach((a) => { a.style.background = 'none'; a.style.color = 'var(--ai)'; a.removeAttribute('tabindex') })
+      links.forEach((a) => a.removeAttribute('tabindex'))
       if (go) location.href = go
     }
     requestAnimationFrame(tick)
@@ -626,6 +649,238 @@
     return c
   }
 
+  // The lightweight fallback uses three bytes per point: x, y, and packed tint/brightness.
+  const meteorLinks = document.getElementById('meteor-links')
+  const meteorSources = links.filter((link) => link.dataset.meteor)
+  const meteorIn = 1640, meteorGather = 540, meteorMorph = 680, meteorStay = 10000, meteorOut = 880
+  const meteorInterval = 5000
+  const clampUnit = (n) => Math.max(0, Math.min(1, n))
+  const smoothUnit = (n) => { const x = clampUnit(n); return x * x * (3 - 2 * x) }
+  const meteors = []
+  let meteorForms, meteorLoaded = false, meteorBag = [], previousMeteor, previousMeteorPosition
+  let nextMeteor = 0, meteorRenderer, meteorCanvas
+
+  function resetMeteors(next = 0) {
+    meteors.length = 0
+    meteorLinks.replaceChildren()
+    if (meteorCanvas) meteorCanvas.hidden = true
+    previousMeteorPosition = undefined
+    nextMeteor = next
+  }
+
+  function meteorBounds(x, y, w, h) {
+    return { x: x - w / 2 - 12, y: y - h / 2 - 10, width: w + 24, height: h + 44 }
+  }
+
+  function meteorLanding(w, h, blockers) {
+    const inset = w / 2 + 25
+    const slots = W < 600
+      ? [[0, .14], [1, .15], [0, .64], [1, .65]]
+      : [[.03, .15], [.46, .17], [.95, .16], [.06, .62], [.53, .64], [.93, .63], [.58, .78], [.92, .78]]
+    const candidates = slots
+      .map(([x, y]) => {
+        const jitteredX = inset + x * (W - 2 * inset) + (Math.random() - .5) * 12
+        return [Math.max(inset, Math.min(W - inset, jitteredX)), y * H + (Math.random() - .5) * 16]
+      })
+      .filter(([x, y]) => {
+        const { x: l, y: top, width, height } = meteorBounds(x, y, w, h)
+        const r = l + width, bottom = top + height
+        return l >= 10 && r <= W - 10 && top >= 10 && bottom <= H - 10 &&
+          blockers.every((b) => r + b.gap < b.x || l - b.gap > b.x + b.width || bottom + b.gap < b.y || top - b.gap > b.y + b.height) &&
+          (!previousMeteorPosition || Math.hypot(x - previousMeteorPosition[0], y - previousMeteorPosition[1]) > w * .72)
+      })
+    return candidates[Math.floor(Math.random() * candidates.length)]
+  }
+
+  function beginMeteor(t) {
+    if (!meteorBag.length) meteorBag = meteorSources.slice()
+    const available = meteorBag.filter((source) => !meteors.some((m) => m.source === source))
+    const fresh = available.filter((source) => source !== previousMeteor)
+    const choices = fresh.length ? fresh : available
+    if (!choices.length) return
+    const source = choices[Math.floor(Math.random() * choices.length)]
+    const form = meteorForms[source.dataset.meteor]
+    const { aspect } = form
+    const blockers = [{ x: wordBox.x, y: wordBox.y, width: wordBox.w, height: wordBox.h, gap: 22 },
+      ...[document.querySelector('.sign'), themeBtn, document.querySelector('.gh')].map((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect()
+        return { x, y, width, height, gap: 20 }
+      }),
+      ...meteors.map((m) => ({ ...meteorBounds(m.x, m.y, m.w, m.h), gap: 7 }))]
+    const maxWidth = Math.min(164, Math.max(98, W * .13), H * .29)
+    let w, h, landing
+    for (const scale of [1, .82, .68]) {
+      w = maxWidth * scale
+      h = w / aspect
+      landing = meteorLanding(w, h, blockers)
+      if (landing) break
+    }
+    if (!landing) return
+    const [x, y] = landing
+    const direction = x < W / 2 ? 1 : -1
+    const startX = direction === 1 ? -w * .45 : W + w * .45
+    const startY = y - Math.min(y + 30, Math.abs(x - startX) * .47 + 54)
+    meteors.push({ source, form, x, y, w, h, direction, startX, startY, age: 0, last: t, surface: 0, orbit: 0, link: null })
+    previousMeteor = source
+    previousMeteorPosition = [x, y]
+    meteorBag.splice(meteorBag.indexOf(source), 1)
+  }
+
+  function drawFallbackMeteor(m, x, y, formed, fade, palette, color, arrival) {
+    const scale = .18 + formed * .82
+    const scatter = (1 - formed) * 23 + fade * 17
+    const tones = [palette.dot, palette.aqua, color]
+    const points = m.form.points
+    for (let i = 0; i < points.length; i += 3) {
+      if (((i * 29) % 137) / 137 > .22 + formed * .78) continue
+      const shade = points[i + 2]
+      const seed = ((i * 53) % 179) / 179 - .5
+      const px = x + (points[i] / 255 - .5) * m.w * scale + seed * scatter * 2
+      const py = y + (points[i + 1] / 255 - .5) * m.h * scale + seed * scatter * .92
+      const brightness = (shade & 63) / 63
+      const size = .9 + brightness * .78
+      ctx.fillStyle = particleColor(tones[shade >> 6], (1 - fade) * arrival * (.12 + brightness * .40))
+      ctx.fillRect(px - size / 2, py - size / 2, size, size)
+    }
+  }
+
+  function loadMeteorRenderer() {
+    const three = window.THREE ? Promise.resolve(window.THREE) : new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js'
+      script.onload = () => resolve(window.THREE)
+      script.onerror = reject
+      document.head.append(script)
+    })
+    Promise.all([three, import('./meteor-renderer.js')]).then(([T, { createMeteorRenderer }]) => {
+      if (!T || motionPreference.matches) return
+      const canvas = document.createElement('canvas')
+      canvas.className = 'meteor-canvas'
+      canvas.hidden = true
+      canvas.setAttribute('aria-hidden', 'true')
+      meteorRenderer = createMeteorRenderer(T, canvas)
+      meteorCanvas = canvas
+      meteorLinks.before(canvas)
+      canvas.addEventListener('webglcontextlost', () => {
+        meteorRenderer = undefined
+        canvas.hidden = true
+        for (const meteor of meteors) meteor.model = null
+      })
+    }).catch(() => {})
+  }
+
+  function drawMeteors(t, palette) {
+    if (motionPreference.matches || document.hidden) return
+    if (!meteorForms) {
+      if (!meteorLoaded) {
+        meteorLoaded = true
+        loadMeteorRenderer()
+        fetch('./meteor-forms.json?v=3').then((response) => {
+          if (!response.ok) throw new Error('Meteor point data is unavailable')
+          return response.json()
+        }).then((data) => {
+          meteorForms = Object.fromEntries(meteorSources.map(({ dataset: { meteor: id } }) => {
+            const { aspect, points } = data[id]
+            return [id, { aspect, points: Uint8Array.from(atob(points), (byte) => byte.charCodeAt(0)) }]
+          }))
+        }).catch(() => {})
+      }
+      return
+    }
+    if (meteorRenderer) {
+      meteorCanvas.hidden = !meteors.length
+      if (meteors.length) meteorRenderer.startFrame(W, H, dpr)
+    }
+    for (let i = meteors.length - 1; i >= 0; i--) {
+      if (drawMeteor(meteors[i], t, palette)) meteors.splice(i, 1)
+    }
+    if (t >= nextMeteor) {
+      beginMeteor(t)
+      nextMeteor = t + meteorInterval - (nextMeteor ? (t - nextMeteor) % meteorInterval : 0)
+    }
+  }
+
+  function drawMeteor(m, t, palette) {
+    const delta = t - m.last
+    const held = m.link?.matches(':hover, :focus')
+    if (!held) m.age += delta
+    m.last = t
+    const arrived = meteorIn + meteorGather
+    const fade = smoothUnit((m.age - arrived - meteorMorph - meteorStay) / meteorOut)
+    if (fade >= 1) {
+      m.link?.remove()
+      return true
+    }
+    if (meteorRenderer && m.model === undefined && m.age > 80) {
+      try {
+        m.model = meteorRenderer.prepare(m.source.dataset.meteor, m.form.aspect)
+      } catch {
+        m.model = null
+      }
+    }
+    const model = meteorRenderer && m.model
+    const goal = model && !held ? clampUnit((m.age - arrived) / meteorMorph) * (1 - fade) : 0
+    const movement = Math.min(1, delta / meteorMorph)
+    m.surface += Math.max(-movement, Math.min(movement, goal - m.surface))
+
+    const flight = clampUnit(m.age / meteorIn)
+    const travel = 1 - (1 - flight) ** 1.65
+    const x = m.startX + (m.x - m.startX) * travel
+    const y = m.startY + (m.y - m.startY) * travel
+    const formed = smoothUnit((m.age - meteorIn * .19) / (meteorIn * .81 + meteorGather))
+    const arrival = smoothUnit(m.age / 350)
+    const color = m.source.dataset.meteor === 'blog' ? palette.lilac : palette.ai
+    const tail = (1 - smoothUnit((m.age - meteorIn + 160) / 540)) * smoothUnit(m.age / 200)
+    if (tail > .02) {
+      const length = Math.min(142, m.w * .81)
+      const tailX = x - m.direction * length
+      const tailY = y - length * (m.y - m.startY) / Math.abs(m.x - m.startX)
+      const gradient = ctx.createLinearGradient(tailX, tailY, x, y)
+      gradient.addColorStop(0, particleColor(color, 0))
+      gradient.addColorStop(.76, particleColor(color, tail * .18))
+      gradient.addColorStop(1, particleColor(palette.dot, tail * .43))
+      ctx.strokeStyle = gradient
+      ctx.lineWidth = 1.4 + tail
+      ctx.beginPath(); ctx.moveTo(tailX, tailY); ctx.lineTo(x, y); ctx.stroke()
+      ctx.fillStyle = particleColor(palette.dot, tail * .58)
+      ctx.beginPath(); ctx.arc(x, y, 1.45 + tail, 0, Math.PI * 2); ctx.fill()
+      for (let i = 1; i <= 12; i++) {
+        const along = i / 13, gap = Math.sin(i * 49.7) * (2 + along * 9)
+        ctx.fillStyle = particleColor(color, tail * (1 - along) * .38)
+        ctx.fillRect(x + (tailX - x) * along, y + (tailY - y) * along + gap, 1.1, 1.1)
+      }
+    }
+    if (model && arrival > 0) {
+      if (m.surface === 1 && !held) m.orbit += Math.min(delta, 50) / 1510
+      const scale = 1.19 * (.20 + formed * .80)
+      const entryTurn = -m.direction * (1 - formed)
+      meteorRenderer.draw(model, {
+        x, y, w: m.w * scale, h: m.h * scale,
+        yaw: -.17 + entryTurn * .58 + Math.sin(m.orbit) * .47,
+        pitch: entryTurn * .09 + Math.sin(m.orbit) * .11,
+        surface: m.surface, formed, alpha: arrival * (1 - fade), time: t, light: palette === PAL.light,
+      })
+    } else if (arrival > 0) drawFallbackMeteor(m, x, y, formed, fade, palette, color, arrival)
+    if (!m.link && m.age >= arrived && fade === 0) {
+      const link = document.createElement('a')
+      const label = document.createElement('span')
+      label.textContent = m.source.textContent.trim()
+      link.className = 'meteor-link'
+      link.href = m.source.href
+      link.append(label)
+      const { x, y, width, height } = meteorBounds(m.x, m.y, m.w, m.h)
+      Object.assign(link.style, { left: x + 'px', top: y + 'px', width: width + 'px', height: height + 'px' })
+      meteorLinks.append(link)
+      m.link = link
+    }
+    if (fade > .02 && m.link) {
+      m.link.remove()
+      m.link = null
+    }
+  }
+  motionPreference.addEventListener('change', () => resetMeteors())
+  document.addEventListener('visibilitychange', () => resetMeteors())
+
   /* ---------- 每帧 ---------- */
   let prev = performance.now()
   function frame(t) {
@@ -667,6 +922,7 @@
     drawLightGlow(LT, C0)
     drawStars(t, C0)
     drawSpace(t, C0, false)
+    drawMeteors(t, C0)
     // 交互点反投影到字的平面：物理在平面里算，连线从屏幕上的光标画出去
     const Q = [], qa = toP(ai.x, ai.y)
     if (qa && ai.a > 0.02) Q.push({ x: qa.x, y: qa.y, sx: ai.x, sy: ai.y, c: C0.ai, R: Math.min(190, W * 0.22) * ai.a })
@@ -755,7 +1011,10 @@
     requestAnimationFrame(frame)
   }
 
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(sample, 150) })
+  let rt; addEventListener('resize', () => {
+    resetMeteors(Infinity)
+    clearTimeout(rt); rt = setTimeout(() => { sample(); nextMeteor = 0 }, 150)
+  })
   // 「Joy」下面那行逐字打出来；整句一直在 DOM 里，没打到的部分隐藏
   const tagEl = document.getElementById('tag'), full = tagEl.textContent
   let typedDone
