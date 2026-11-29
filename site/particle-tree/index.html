@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1015">
+<title>Particle Forms</title>
+<link rel="icon" href="../favicon.png" type="image/png">
+<link rel="stylesheet" href="../particle-models.css">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: var(--model-bg);
+    --ink: var(--model-ink);
+    --muted: #a6acbc;
+    --line: var(--model-line);
+    --book-accent: var(--model-book-accent);
+    --market-accent: var(--model-market-accent);
+    --blog-accent: var(--model-blog-accent);
+    --notes-accent: var(--model-notes-accent);
+    --resume-accent: var(--model-resume-accent);
+    --space-xs: .75rem;
+    --space-sm: 1.25rem;
+    --space-md: 2rem;
+    --space-lg: clamp(1.5rem, 5vw, 5rem);
+    --control-radius: 2rem;
+    --sans: "Geist", "Helvetica Neue", sans-serif;
+    --serif: "Instrument Serif", "Baskerville", Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+  .hero { text-align: center; padding: var(--space-md) var(--space-lg) var(--space-sm); }
+  h1 { margin: 0 0 var(--space-sm); font: 400 clamp(2rem, 5vw, 3.5rem)/.94 var(--serif); letter-spacing: -.05em; }
+  .subtitle { margin: 0 auto; max-width: 45ch; color: var(--muted); font-size: 1rem; line-height: 1.5; }
+  main {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-md);
+    max-width: 140rem;
+    margin-inline: auto;
+    padding: 0 var(--space-lg) var(--space-lg);
+  }
+  @media (max-width: 1050px) {
+    main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 650px) {
+    main { grid-template-columns: minmax(0, 1fr); }
+  }
+  .scene {
+    --accent: var(--book-accent);
+    position: relative;
+    border: thin solid var(--line);
+    border-radius: 1rem;
+    overflow: hidden;
+    min-height: clamp(23rem, 51svh, 32rem);
+    background: radial-gradient(ellipse at 50% 47%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 62%);
+  }
+  .scene.market { --accent: var(--market-accent); }
+  .scene.blog { --accent: var(--blog-accent); }
+  .scene.notes { --accent: var(--notes-accent); }
+  .scene.resume { --accent: var(--resume-accent); }
+  .scene-header {
+    position: absolute;
+    top: var(--space-sm);
+    left: var(--space-sm);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .scene-header h2 { margin: 0; font: 400 1.5rem var(--serif); letter-spacing: -.02em; }
+  .scene-header p { margin: .25rem 0 0; font-size: .875rem; color: var(--muted); max-width: 24ch; }
+  canvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
+  button {
+    position: absolute;
+    inset-inline: 12%;
+    inset-block: 25% 5%;
+    display: grid;
+    place-items: end center;
+    padding: 0 0 var(--space-xs);
+    color: inherit;
+    background: transparent;
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button[hidden] { display: none; }
+  button span {
+    border: thin solid var(--line);
+    border-radius: var(--control-radius);
+    padding: var(--space-xs) var(--space-sm);
+    background: var(--bg);
+    color: var(--accent);
+    font-size: .875rem;
+  }
+  button:focus-visible { outline: none; }
+  button:focus-visible span { outline: medium solid var(--accent); outline-offset: .2em; }
+  button:active span { border-color: var(--accent); }
+  .message { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted); text-align: center; }
+  .message[hidden] { display: none; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+</head>
+<body>
+<div class="hero">
+  <h1>Particle Forms</h1>
+  <p class="subtitle">Hover or tap an object to see its particle form.</p>
+</div>
+<main></main>
+<noscript>Enable JavaScript to see the particle exhibits.</noscript>
+
+<script type="module">
+import { createParticleModels } from "../particle-models.js";
+
+(function() {
+  const T = window.THREE;
+  const { exhibits, studioLights, sampleParticles } = createParticleModels(T);
+  const main = document.querySelector('main');
+  const canHover = matchMedia('(any-hover: hover)');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  function makeExhibit(exhibit) {
+    const container = document.createElement('article');
+    container.className = 'scene ' + exhibit.id;
+    container.setAttribute('aria-labelledby', exhibit.id + '-title');
+    container.innerHTML = `
+      <div class="scene-header">
+        <h2 id="${exhibit.id}-title">${exhibit.name}</h2>
+        <p id="${exhibit.id}-desc">${exhibit.detail}</p>
+      </div>
+      <canvas aria-hidden="true"></canvas>
+      <p class="message" role="status">Loading ${exhibit.name}…</p>
+      <button type="button" aria-pressed="false" aria-describedby="${exhibit.id}-desc" hidden><span>Show particles</span></button>
+    `;
+    main.append(container);
+    const canvas = container.querySelector('canvas');
+    const btn = container.querySelector('button');
+    const msg = container.querySelector('.message');
+
+    try {
+      const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      const scene = new T.Scene();
+      const form = new T.Group();
+      const solid = new T.Group();
+      form.add(solid);
+      scene.add(form);
+
+      const camera = new T.PerspectiveCamera(35, 1, 0.1, 60);
+      const target = new T.Vector3(0, 0.05, 0);
+      const cameraDir = new T.Vector3(0.22, 0.90, 1).normalize();
+      const accent = new T.Color(getComputedStyle(container).getPropertyValue('--accent').trim());
+      studioLights(scene, accent);
+
+      form.rotation.y = -0.11;
+      exhibit.build(solid, renderer, accent);
+      const surfaceMaterials = new Map(solid.children.map(({ material }) => [material, material.opacity]));
+      const geometry = sampleParticles(solid, exhibit.particles ?? 21000, accent);
+      const uniforms = { time: { value: 0 }, progress: { value: 0 }, pixelRatio: { value: 1 } };
+      const dust = new T.Points(geometry, new T.ShaderMaterial({
+        uniforms,
+        transparent: true,
+        fragmentShader: `
+          varying vec3 pointColor; varying float opacity;
+          void main() {
+            float radius = length(gl_PointCoord - 0.5) * 2.0;
+            if (radius > 0.91 || opacity < 0.01) discard;
+            float edge = 1.0 - smoothstep(0.45, 1.0, radius);
+            gl_FragColor = vec4(pointColor, opacity * edge);
+            #include <colorspace_fragment>
+          }
+        `,
+        vertexShader: `
+          uniform float time; uniform float progress; uniform float pixelRatio;
+          attribute vec3 tint; attribute vec3 seed;
+          varying vec3 pointColor; varying float opacity;
+          void main() {
+            float edge = min(abs(position.x) / 1.75, 1.0);
+            float delay = 0.06 + (1.0 - edge) * 0.18 + seed.x * 0.09;
+            float reveal = smoothstep(delay, delay + 0.38, progress);
+            float phase = seed.x * 6.28318 + time * (1.0 + 0.9 * seed.y);
+            vec3 flutter = vec3(cos(phase), sin(phase * 1.3), sin(phase * 0.77));
+            vec3 p = position + flutter * reveal * (0.013 + 0.042 * seed.z);
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            gl_Position = projectionMatrix * mv;
+            gl_PointSize = clamp((1.8 + 2.5 * seed.z) * pixelRatio * 8.7 / -mv.z, 1.0, 9.0);
+            pointColor = tint * (0.92 + 0.14 * flutter.y);
+            opacity = reveal * (0.76 + 0.24 * seed.y);
+          }
+        `
+      }));
+      dust.frustumCulled = false;
+      dust.renderOrder = 3;
+      dust.visible = false;
+      form.add(dust);
+
+      let hoverDispersed = false, clickDispersed = false;
+      let progress = 0, frame = 0, lastTime = 0, elapsed = 0;
+      let inView = false;
+
+      function draw(now) {
+        frame = 0;
+        const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 1 / 60;
+        lastTime = now;
+        const reduced = motion.matches;
+        const goal = Number(hoverDispersed || clickDispersed);
+        progress = reduced ? goal : T.MathUtils.damp(progress, goal, 4.8, dt);
+        if (!reduced) elapsed += dt;
+
+        uniforms.progress.value = progress;
+        uniforms.time.value = elapsed;
+        dust.visible = progress > 0.06;
+        const opacity = 1 - T.MathUtils.smoothstep(progress, 0.17, 0.70);
+        solid.visible = opacity > 0.003;
+        for (const [material, baseOpacity] of surfaceMaterials) material.opacity = opacity * baseOpacity;
+        form.position.y = reduced ? 0 : Math.sin(elapsed * 1.15) * 0.075;
+        form.rotation.y = reduced ? -0.11 : -0.11 + Math.sin(elapsed * 0.56) * 0.095;
+
+        renderer.render(scene, camera);
+        if (!reduced) schedule();
+      }
+      function schedule() { if (!frame && inView && !document.hidden) frame = requestAnimationFrame(draw); }
+
+      function resize() {
+        const { width, height } = container.getBoundingClientRect();
+        const ratio = Math.min(window.devicePixelRatio, 1.6);
+        renderer.setPixelRatio(ratio);
+        renderer.setSize(width, height, false);
+        uniforms.pixelRatio.value = ratio;
+        camera.aspect = width / Math.max(height, 1);
+        camera.position.copy(target).addScaledVector(cameraDir, 8.7 / Math.min(1, camera.aspect / 0.9));
+        camera.lookAt(target);
+        camera.updateProjectionMatrix();
+        schedule();
+      }
+
+      function sync() {
+        const d = hoverDispersed || clickDispersed;
+        btn.setAttribute('aria-pressed', String(d));
+        const label = d ? 'Restore object' : 'Show particles';
+        btn.querySelector('span').textContent = label;
+        btn.setAttribute('aria-label', label + ' for ' + exhibit.name);
+        schedule();
+      }
+
+      btn.addEventListener('pointerenter', e => { if (canHover.matches && e.pointerType === 'mouse') { hoverDispersed = true; sync(); } });
+      btn.addEventListener('pointerleave', () => { hoverDispersed = false; sync(); });
+      btn.addEventListener('click', () => { clickDispersed = !(clickDispersed || hoverDispersed); hoverDispersed = false; sync(); });
+
+      resize();
+      renderer.render(scene, camera);
+      new ResizeObserver(resize).observe(container);
+      motion.addEventListener('change', schedule);
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        if (inView) schedule();
+        else {
+          cancelAnimationFrame(frame);
+          frame = 0;
+          lastTime = 0;
+        }
+      }).observe(container);
+      document.addEventListener('visibilitychange', () => { cancelAnimationFrame(frame); frame = 0; lastTime = 0; schedule(); });
+
+      sync();
+      btn.hidden = false;
+      msg.hidden = true;
+    } catch(err) {
+      console.error(exhibit.name + ' error:', err);
+      msg.textContent = "Couldn't load " + exhibit.name + '.';
+    }
+  }
+
+  exhibits.forEach(makeExhibit);
+})();
+</script>
+</body>
+</html>
