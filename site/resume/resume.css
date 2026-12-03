@@ -80,6 +80,7 @@ body > hero-bg { position: fixed; inset: 0; height: 100vh; max-height: none; z-i
 @keyframes pwNav { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
 @keyframes pwChar { from { opacity: 0; transform: translateY(.35em) scale(.96); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes pwRise { from { opacity: 0; transform: translateY(22px) scale(.97); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes pwFadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @keyframes pwFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pwLine { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes pwPing { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(2.6); opacity: 0; } }
@@ -100,6 +101,10 @@ body > hero-bg { position: fixed; inset: 0; height: 100vh; max-height: none; z-i
 .rise { animation: pwRise .7s cubic-bezier(.2,.8,.2,1) both; }
 .pop { animation: pwPopIn .5s cubic-bezier(.2,.9,.3,1.6) both; }
 /* 章节滚进视口前先停在第一帧；没有 JS 时不加 .js，内容照常显示 */
+/* 首屏不走模糊：0.8 秒时截图、爬虫抓到的要是清晰的字（配合 index.html 里压短的 delay） */
+.hero .rise { animation-name: pwFadeUp; animation-duration: .45s; }
+.hero .ch:not(.dot-pop) { animation-name: pwFadeUp; animation-duration: .5s; }
+.hero .ch.dot-pop { animation-duration: .5s; }
 .js .sec:not(.in) :is(.rise, .pop, .proj, .sec-line, .draw svg *) { animation-play-state: paused; }
 
 /* ---------- 顶部导航 ---------- */
@@ -153,6 +158,11 @@ body > hero-bg { position: fixed; inset: 0; height: 100vh; max-height: none; z-i
 
 /* 卡片：光泽跟随指针 + 轻微 3D 倾斜（倾斜角由 resume.js 写进 --rx / --ry） */
 .bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.exp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; }
+.exp-years { justify-content: center; }
+.exp-num { font-size: 56px; line-height: 1; font-weight: 700; letter-spacing: -.02em; }
+.exp-num .mono { margin-right: 6px; color: var(--primary); }
+.exp-list { margin: 0; padding-left: 1.2em; font-size: var(--fs-s2); line-height: 1.75; color: var(--muted-foreground); }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
 .card { position: relative; height: 100%; border-radius: 24px; border: 1px solid rgba(var(--foreground-rgb), .08); background: var(--card); padding: 26px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; text-decoration: none; --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%; transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); box-shadow: 0 1px 2px rgba(var(--foreground-rgb), .04), 0 8px 24px -16px rgba(var(--foreground-rgb), .18); transition: transform .5s cubic-bezier(.2,.9,.3,1), box-shadow .4s ease, border-color .3s ease; }
 .card::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(420px circle at var(--mx) var(--my), rgba(var(--primary-rgb), .12), transparent 60%); opacity: 0; transition: opacity .3s ease; }
@@ -188,6 +198,8 @@ body > hero-bg { position: fixed; inset: 0; height: 100vh; max-height: none; z-i
 .proj-name { font-size: 19px; font-weight: 700; }
 .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(var(--foreground-rgb), .06); color: var(--muted-foreground); }
 .proj-desc { display: block; margin-top: 4px; font-size: var(--fs-s2); line-height: 1.6; color: var(--muted-foreground); }
+.proj-ai { display: block; margin-top: 6px; font-size: var(--fs-l1); line-height: 1.6; color: var(--foreground); }
+.proj-ai b { display: inline-block; margin-right: 8px; padding: 0 6px; border-radius: 6px; font-size: 11px; font-weight: 600; line-height: 18px; color: var(--primary); background: rgba(var(--primary-rgb), .1); border: 1px solid rgba(var(--primary-rgb), .22); }
 .try { flex-shrink: 0; font-size: 12px; color: var(--muted-foreground); opacity: 0; transform: translateX(6px); transition: opacity .2s ease, transform .25s ease; }
 .proj:hover .try, .proj.open .try { opacity: 1; transform: none; }
 .chev { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--foreground-rgb), .05); transition: transform .45s cubic-bezier(.3,1.4,.4,1), background .2s ease; }
@@ -365,7 +377,7 @@ body > hero-bg { position: fixed; inset: 0; height: 100vh; max-height: none; z-i
 .theme-reveal::view-transition-old(root), .theme-reveal::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 @media (max-width: 900px) {
-  .bento { grid-template-columns: minmax(0, 1fr); }
+  .bento, .exp { grid-template-columns: minmax(0, 1fr); }
   .name { font-size: 72px; }
   .slogan { font-size: 24px; }
   .proj-inner { padding-left: 22px; }
@@ -377,12 +389,16 @@ body > hero-bg { position: fixed; inset: 0; height: 100vh; max-height: none; z-i
   .topbar-in { padding: 0 16px; gap: 6px; }
   .brand span { display: none; }
   .links { margin-right: 0; gap: 0; }
-  .navl { padding: 0 10px; font-size: var(--fs-l1); }
-  .links .opt { display: none; }
+  .navl { padding: 0 7px; font-size: var(--fs-l1); white-space: nowrap; }
   .main { padding: 32px 16px 120px; }
   .hero { min-height: 440px; }
   .proj-head { gap: 14px; padding: 16px; }
   .proj-inner { padding: 2px 16px 16px; }
+}
+/* 五个导航入口在 360 宽的手机上放得下 */
+@media (max-width: 400px) {
+  .topbar-in { padding: 0 12px; gap: 4px; }
+  .navl { padding: 0 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
