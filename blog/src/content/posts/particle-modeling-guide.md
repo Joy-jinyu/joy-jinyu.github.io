@@ -3,7 +3,7 @@ title: 先把物体做出来，再让它变成粒子
 description: 从行情盘、报纸、书、便签和简历的制作过程，拆解 Three.js 建模、材质布光和同形粒子取样，并给出可复用的提示词和验收方法。
 date: 2026-11-28T23:17:00+08:00
 tags: [Three.js, 3D, WebGL, 粒子, AI]
-column: ui-taste
+column: launch
 meta: 建模手记 · Three.js
 draft: false
 ---
