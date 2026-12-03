@@ -1,4 +1,4 @@
-/* 简历页样式。颜色取自 US Design Tokens（Longbridge US），版式来自 claude.ai 上的「Pairwise Blog 重设计 · 简历」画板 */
+/* 简历页样式。版式来自 claude.ai 上的「Pairwise Blog 重设计 · 简历」画板 */
 :root {
   --background-rgb: 255, 255, 255;
   --foreground-rgb: 10, 14, 25;
