@@ -113,15 +113,9 @@
   .sign b { font: 500 clamp(22px, 2.2vw, 28px)/1 var(--sans); letter-spacing: -0.03em; }
   .sign .tag { font: italic 400 clamp(19px, 1.9vw, 24px)/1.2 var(--serif); color: var(--soft); }
 
-  /* 入口是 AI 的补全：交互之前不出现；出现时是灰色衬线斜体，Tab / 点击接受后才变成可点的链接 */
-  /* 光标绝对定位在行首，补全整体右移让出光标的位置；接受后滑回行首，和上面两行左对齐 */
-  .suggest { position: relative; display: flex; align-items: center; gap: 12px; min-height: 30px; margin-top: 8px; font: italic 400 clamp(19px, 1.9vw, 24px)/1 var(--serif); }
-  .caret { position: absolute; left: 0; top: 50%; width: 2px; height: 0.95em; margin-top: -0.475em; border-radius: 1px; background: var(--ai); opacity: 0; }
-  .suggest.typing .caret, .suggest.ready .caret { opacity: 1; animation: blink 1.05s steps(1) infinite; }
-  .suggest.done .caret { opacity: 0; animation: none; transition: opacity 0.3s; }
+  /* 入口是 AI 的补全：打开页面就以灰色衬线斜体挂着，Tab / 点击接受后才变成可点的链接 */
+  .suggest { display: flex; align-items: center; gap: 12px; min-height: 30px; margin-top: 8px; font: italic 400 clamp(19px, 1.9vw, 24px)/1 var(--serif); }
   @keyframes blink { 50% { opacity: 0; } }
-  .suggest > nav, .suggest > .hint { translate: 10px 0; transition: translate 0.5s var(--ease); }
-  .suggest.done > nav { translate: 0 0; }
   nav { display: flex; gap: 0.2em; letter-spacing: -0.01em; }
   /* 打字机：没打到的部分仍在 DOM 里，只是隐藏，排版不跳、搜索引擎能读全文 */
   .tag .rest { visibility: hidden; }
@@ -139,12 +133,8 @@
     position: relative; padding: 2px 0; color: transparent;
     background: linear-gradient(90deg, var(--ai) 0 var(--p, 0%), var(--ghost) var(--p, 0%) 100%);
     -webkit-background-clip: text; background-clip: text;
-    opacity: 0; filter: blur(8px); transform: translateX(-6px);
-    transition: opacity 0.5s var(--ease), filter 0.5s var(--ease), transform 0.5s var(--ease);
-    transition-delay: calc(var(--i) * 70ms);
   }
   nav a + a::before { content: "·"; margin-right: 0.2em; color: var(--ghost); -webkit-text-fill-color: var(--ghost); }
-  .suggest.ready nav a, .suggest.done nav a { opacity: 1; filter: none; transform: none; }
   .suggest.done nav a { color: var(--ai); background: none; }
   .suggest:not(.done) nav a { cursor: pointer; }
   .suggest.done nav a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: -2px; height: 1px; background: var(--ai); transition: right 0.35s var(--ease); }
@@ -153,12 +143,12 @@
   .hint {
     display: inline-flex; align-items: center; gap: 8px; padding: 5px 6px 5px 10px; border: 1px solid var(--line); border-radius: 999px;
     font: 400 11px/1 var(--mono); letter-spacing: 0.02em; color: var(--soft); background: var(--chip); backdrop-filter: blur(8px);
-    opacity: 0; transform: translateX(-4px); transition: opacity 0.4s var(--ease) 0.3s, transform 0.4s var(--ease) 0.3s; pointer-events: none;
+    cursor: pointer; transition: opacity 0.4s var(--ease);
   }
   .hint kbd { padding: 3px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; color: var(--ink); font: 500 10px/1 var(--mono); }
-  .suggest.ready .hint { opacity: 1; transform: none; pointer-events: auto; cursor: pointer; }
-  .suggest.done .hint { opacity: 0; transition-delay: 0s; }
-  @media (hover: none) { .hint kbd { display: none; } }
+  .suggest.done .hint { opacity: 0; pointer-events: none; }
+  .hint .tap { display: none; }
+  @media (hover: none) { .hint kbd { display: none; } .hint .tap { display: inline; } }
 
   /* 两个光标：Joy 是访客的指针，AI 跟着它结对 */
   .cursor { position: fixed; left: 0; top: 0; z-index: 10; pointer-events: none; will-change: transform; opacity: 0; transition: opacity 0.3s var(--ease); }
@@ -173,8 +163,6 @@
   .cursor.ai b { background: var(--ai); color: var(--ai-ink); }
   .cursor.you.press svg { transform: scale(0.86); }
   .cursor.you.link b { transform: scale(1.08); }
-  .cursor .say { position: absolute; left: 44px; top: 14px; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--soft); font: 400 10.5px/1 var(--mono); white-space: nowrap; opacity: 0; transform: translateX(-4px); transition: opacity 0.3s var(--ease), transform 0.3s var(--ease); }
-  .cursor .say.on { opacity: 1; transform: none; }
   .meteor-canvas { pointer-events: none; opacity: .52; filter: saturate(.66) blur(.04rem); }
   .meteor-canvas[hidden] { display: none; }
   .meteor-link:not([hidden]) {
@@ -200,24 +188,23 @@
   <b>Joy</b>
   <span class="tag" id="tag">designing &amp; building interfaces for the AI era</span>
   <div class="suggest" id="suggest">
-    <i class="caret" aria-hidden="true"></i>
     <nav aria-label="站点导航" id="nav">
-      <a href="/blog/" data-meteor="blog" style="--i: 0" tabindex="-1">blog</a>
-      <a href="/notes/" data-meteor="notes" style="--i: 1" tabindex="-1">notes</a>
-      <a href="/resume/" data-meteor="resume" style="--i: 2" tabindex="-1">resume</a>
-      <a href="https://markdown.pairwise.site/lp/" data-meteor="markdown" style="--i: 3" tabindex="-1">pairdown</a>
-      <a href="https://marketdeck.pairwise.site/" data-meteor="market" style="--i: 4" tabindex="-1">market</a>
+      <a href="/blog/" data-meteor="blog" tabindex="-1">blog</a>
+      <a href="/notes/" data-meteor="notes" tabindex="-1">notes</a>
+      <a href="/resume/" data-meteor="resume" tabindex="-1">resume</a>
+      <a href="https://markdown.pairwise.site/lp/" data-meteor="markdown" tabindex="-1">pairdown</a>
+      <a href="https://marketdeck.pairwise.site/" data-meteor="market" tabindex="-1">market</a>
     </nav>
-    <span class="hint" id="hint"><span>accept</span><kbd>Tab</kbd></span>
+    <span class="hint" id="hint"><span><span class="tap">tap to </span>accept</span><kbd>Tab</kbd></span>
   </div>
 </div>
 <button class="theme" id="theme" type="button" aria-label="切换明暗"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg></button>
 <a class="gh" href="https://github.com/Joy-jinyu" aria-label="GitHub" rel="me"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
 <div class="cursor you" id="you"><svg viewBox="0 0 17 17"><path d="M2 1.6 15 7.8 8.9 9.4 6.6 15.4z" fill="#f4f4ef" stroke="#0b0c0e" stroke-width="1.1" stroke-linejoin="round"/></svg><b>Joy</b></div>
-<div class="cursor ai" id="ai"><svg viewBox="0 0 17 17"><path d="M2 1.6 15 7.8 8.9 9.4 6.6 15.4z" fill="#3ee6d2" stroke="#00231f" stroke-width="1.1" stroke-linejoin="round"/></svg><b>AI</b><span class="say" id="say"></span></div>
+<div class="cursor ai" id="ai"><svg viewBox="0 0 17 17"><path d="M2 1.6 15 7.8 8.9 9.4 6.6 15.4z" fill="#3ee6d2" stroke="#00231f" stroke-width="1.1" stroke-linejoin="round"/></svg><b>AI</b></div>
 <script>
   const cv = document.getElementById('c'), ctx = cv.getContext('2d')
-  const youEl = document.getElementById('you'), aiEl = document.getElementById('ai'), say = document.getElementById('say')
+  const youEl = document.getElementById('you'), aiEl = document.getElementById('ai')
   const suggest = document.getElementById('suggest'), nav = document.getElementById('nav'), hint = document.getElementById('hint')
   const links = [...nav.querySelectorAll('a')]
   const motionPreference = matchMedia('(prefers-reduced-motion: reduce)')
@@ -492,7 +479,7 @@
   }
   /* ---------- 光标 ---------- */
   const you = { x: -100, y: -100, live: false, last: -1e9 }
-  const ai = { x: innerWidth * 0.5, y: innerHeight + 60, vx: 0, vy: 0, tx: 0, ty: 0, mode: 'wander', show: true, a: 1 }
+  const ai = { x: innerWidth * 0.5, y: innerHeight + 60, vx: 0, vy: 0, tx: 0, ty: 0, show: true, a: 1 }
 
   addEventListener('pointermove', (e) => {
     const now = performance.now()
@@ -500,10 +487,9 @@
     if (e.pointerType === 'mouse') { you.live = true; youEl.classList.add('on'); document.documentElement.classList.add('own-cursor') }
     youEl.style.transform = `translate3d(${you.x - 2}px, ${you.y - 2}px, 0)`
     youEl.classList.toggle('link', !!e.target.closest('a, .hint, button'))
-    wake()
   })
   addEventListener('pointerdown', (e) => {
-    youEl.classList.add('press'); wake()
+    youEl.classList.add('press')
     if (e.pointerType !== 'mouse') { you.x = e.clientX; you.y = e.clientY; you.last = performance.now() }
     // 点空白处让字标散成粒子云，再从左到右聚回字形
     if (!e.target.closest('a, .hint, button') && !reduce) burst(e.clientX, e.clientY)
@@ -564,49 +550,29 @@
   addEventListener('pointerup', () => youEl.classList.remove('press'))
   document.documentElement.addEventListener('pointerleave', () => { you.live = false; youEl.classList.remove('on') })
 
-  /* ---------- 入口：交互后 AI 写出补全，接受后才是链接 ---------- */
-  let woke = reduce, accepted = reduce
+  /* ---------- 入口：AI 的补全一打开就挂着，接受后才是链接 ---------- */
+  let accepted = reduce
   if (reduce) {
     suggest.classList.add('done')
     links.forEach((a) => a.removeAttribute('tabindex'))
   }
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
-  function caretPoint() { const r = suggest.getBoundingClientRect(); return { x: r.left + 4, y: r.top + r.height / 2 } }
-  async function wake() {
-    if (woke) return
-    woke = true
-    await typed
-    await sleep(reduce ? 0 : 450)
-    ai.mode = 'suggest'
-    // AI 光标在场时先飞到补全的位置再开始写，最多等 1.4 秒；访客正在动鼠标时 AI 不出现，直接写
-    for (let t = 0; t < 1400 && !reduce && ai.show; t += 50) { const c = caretPoint(); if (Math.hypot(ai.x - c.x, ai.y - c.y) < 36) break; await sleep(50) }
-    say.textContent = 'suggesting…'; say.classList.add('on')
-    suggest.classList.add('typing')
-    await sleep(reduce ? 0 : 700)
-    suggest.classList.remove('typing'); suggest.classList.add('ready')
-    say.textContent = fine ? 'Tab to accept' : 'tap to accept'
-    await sleep(1300)
-    say.classList.remove('on')
-    if (ai.mode === 'suggest') ai.mode = 'wander'
-  }
   function accept(go) {
-    if (accepted || !suggest.classList.contains('ready')) return
+    if (accepted) return
     accepted = true
     const t1 = performance.now(), dur = reduce ? 1 : 520
     const tick = (t) => {
       const k = Math.min(1, (t - t1) / dur)
       links.forEach((a, i) => a.style.setProperty('--p', Math.max(0, Math.min(1, k * (1 + 0.3 * (links.length - 1)) - i * 0.3)) * 100 + '%'))
       if (k < 1) return requestAnimationFrame(tick)
-      suggest.classList.replace('ready', 'done')
+      suggest.classList.add('done')
       links.forEach((a) => a.removeAttribute('tabindex'))
       if (go) location.href = go
     }
     requestAnimationFrame(tick)
-    say.classList.remove('on')
   }
   addEventListener('keydown', (e) => {
-    wake()
-    if (e.key === 'Tab' && !accepted && suggest.classList.contains('ready')) { e.preventDefault(); accept(); setTimeout(() => links[0].focus(), 560) }
+    if (e.key === 'Tab' && !accepted) { e.preventDefault(); accept(); setTimeout(() => links[0].focus(), 560) }
   })
   hint.addEventListener('click', () => accept())
   links.forEach((a) => a.addEventListener('click', (e) => { if (!accepted) { e.preventDefault(); accept(a.href) } }))
@@ -894,19 +860,17 @@
     } else if (!idle && ai.show) { ai.show = false; ai.a = 0; aiEl.classList.remove('on') }
     ai.a += ((ai.show ? 1 : 0) - ai.a) * Math.min(1, dt * 6)
 
-    // AI 的目标：写补全时停在补全行首的左下方（标签和气泡往下展开，不挡补全文字）；刚出现时先在访客旁边停一下；其余时间在字上巡游
+    // AI 的目标：刚出现时先在访客旁边停一下；其余时间在字上巡游
     const fresh = you.live ? t - (ai.since || -1e9) : 1e9
-    if (ai.mode === 'suggest' && ai.show) { const c = caretPoint(); ai.tx = c.x - 4; ai.ty = c.y + 16 }
-    else if (fresh < 900) { ai.tx = you.x + 42; ai.ty = you.y + 30 }
+    if (fresh < 900) { ai.tx = you.x + 42; ai.ty = you.y + 30 }
     else {
-      if (ai.mode !== 'suggest') ai.mode = 'wander'
       const k = reduce ? 0 : el / 1000
       const wt = camS.m ? toS(wordBox.x + wordBox.w * (0.5 + Math.sin(k * 0.37) * 0.46), wordBox.y + wordBox.h * (0.5 + Math.sin(k * 0.83 + 1) * 0.42)) : { x: W / 2, y: H / 2 }
       ai.tx = wt.x; ai.ty = wt.y
     }
     // 略欠阻尼的弹簧：有一点惯性和过冲，像另一个人在操作
     // 刚离开访客时弹簧放软，慢慢飘向字，不要一下冲过去
-    const K = ai.mode === 'suggest' ? 70 : fresh < 2500 ? 10 : 34, C = 2 * Math.sqrt(K) * 0.82
+    const K = fresh < 2500 ? 10 : 34, C = 2 * Math.sqrt(K) * 0.82
     ai.vx += ((ai.tx - ai.x) * K - ai.vx * C) * dt
     ai.vy += ((ai.ty - ai.y) * K - ai.vy * C) * dt
     ai.x += ai.vx * dt; ai.y += ai.vy * dt
@@ -1017,10 +981,8 @@
   })
   // 「Joy」下面那行逐字打出来；整句一直在 DOM 里，没打到的部分隐藏
   const tagEl = document.getElementById('tag'), full = tagEl.textContent
-  let typedDone
-  const typed = new Promise((r) => (typedDone = r))
   async function typewriter() {
-    if (reduce) return typedDone()
+    if (reduce) return
     tagEl.innerHTML = '<span class="done"></span><i class="tc" aria-hidden="true"></i><span class="rest"></span>'
     tagEl.setAttribute('aria-label', full)
     const [done, tc, rest] = tagEl.children
@@ -1032,7 +994,7 @@
       await sleep(ch === ' ' ? 70 : /[&,.]/.test(ch) ? 180 : 32 + Math.random() * 46)
     }
     tc.classList.add('blink'); await sleep(1600)
-    tc.classList.add('gone'); typedDone()
+    tc.classList.add('gone')
     await sleep(320)
     tagEl.textContent = full; tagEl.removeAttribute('aria-label')
   }
