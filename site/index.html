@@ -571,8 +571,10 @@
     }
     requestAnimationFrame(tick)
   }
+  // 只接住焦点还没落到任何控件上时的那一下 Tab；Shift+Tab 和已在别的控件上时照常移动焦点
   addEventListener('keydown', (e) => {
-    if (e.key === 'Tab' && !accepted) { e.preventDefault(); accept(); setTimeout(() => links[0].focus(), 560) }
+    const unfocused = !document.activeElement || document.activeElement === document.body
+    if (e.key === 'Tab' && !e.shiftKey && unfocused && !accepted) { e.preventDefault(); accept(); setTimeout(() => links[0].focus(), 560) }
   })
   hint.addEventListener('click', () => accept())
   links.forEach((a) => a.addEventListener('click', (e) => { if (!accepted) { e.preventDefault(); accept(a.href) } }))
