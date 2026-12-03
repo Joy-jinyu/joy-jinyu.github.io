@@ -86,7 +86,7 @@
     --bg: #050608; --ink: #eef0f3; --ink-rgb: 238, 240, 243;
     --soft: rgba(var(--ink-rgb), 0.52); --ghost: rgba(var(--ink-rgb), 0.24); --line: rgba(var(--ink-rgb), 0.12);
     --ai: #3ee6d2; --ai-ink: #00231f;
-    --you: #f4f4ef; --you-ink: #0b0c0e; --chip: rgba(255, 255, 255, 0.03); --panel: rgba(10, 12, 14, 0.85); --shadow: rgba(0, 0, 0, 0.55);
+    --you: #f4f4ef; --you-ink: #0b0c0e; --chip: rgba(255, 255, 255, 0.03); --card: rgba(8, 10, 13, 0.62); --panel: rgba(10, 12, 14, 0.85); --shadow: rgba(0, 0, 0, 0.55);
     --sans: "Geist", "PingFang SC", -apple-system, sans-serif;
     --serif: "Instrument Serif", serif;
     --mono: "Geist Mono", "SF Mono", Menlo, monospace;
@@ -97,7 +97,7 @@
     --bg: #f6f6f3; --ink: #0d0e11; --ink-rgb: 13, 14, 17;
     --soft: rgba(var(--ink-rgb), 0.62); --ghost: rgba(var(--ink-rgb), 0.26); --line: rgba(var(--ink-rgb), 0.12);
     --ai: #08776d; --ai-ink: #ffffff;
-    --you: #0d0e11; --you-ink: #f6f6f3; --chip: rgba(255, 255, 255, 0.6); --panel: rgba(255, 255, 255, 0.92); --shadow: rgba(0, 0, 0, 0.18);
+    --you: #0d0e11; --you-ink: #f6f6f3; --chip: rgba(255, 255, 255, 0.6); --card: rgba(250, 250, 247, 0.72); --panel: rgba(255, 255, 255, 0.92); --shadow: rgba(0, 0, 0, 0.18);
   }
   /* 明暗切换的圆形扩散：关掉默认的交叉淡入，新画面由脚本用 clip-path 从点击处展开 */
   .theme-reveal::view-transition-old(root),
@@ -109,9 +109,31 @@
   a { color: inherit; text-decoration: none; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-  .sign { position: fixed; left: clamp(20px, 4vw, 56px); bottom: clamp(24px, 4vw, 52px); display: grid; gap: 10px; }
+  /* 底部一条：左边署名和导航，右边作品卡；空白处不接指针，点下去仍落到画布上触发粒子散开 */
+  .dock {
+    position: fixed; left: clamp(20px, 4vw, 56px); right: calc(clamp(20px, 4vw, 56px) + 64px); bottom: clamp(24px, 4vw, 52px);
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; pointer-events: none;
+  }
+  .dock > * { pointer-events: auto; }
+  .sign { display: grid; gap: 10px; max-width: 30rem; }
   .sign b { font: 500 clamp(22px, 2.2vw, 28px)/1 var(--sans); letter-spacing: -0.03em; }
   .sign .tag { font: italic 400 clamp(19px, 1.9vw, 24px)/1.2 var(--serif); color: var(--soft); }
+  .pitch { max-width: 27em; font: 400 15px/1.65 var(--sans); color: rgba(var(--ink-rgb), 0.82); text-wrap: pretty; }
+
+  .proof { display: grid; grid-template-columns: repeat(3, minmax(0, 13.5rem)); gap: 10px; }
+  .card {
+    display: grid; align-content: start; gap: 6px; padding: 14px 16px 15px; border: 1px solid var(--line); border-radius: 14px;
+    background: var(--card); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    transition: border-color 0.25s var(--ease), transform 0.25s var(--ease);
+  }
+  .card small { font: 500 12px/1.2 var(--sans); color: var(--ai); }
+  .card strong { font: 600 16px/1.25 var(--sans); letter-spacing: -0.01em; }
+  .card span { font: 400 13px/1.55 var(--sans); color: var(--soft); text-wrap: pretty; }
+  .card:hover, .card:focus-visible { border-color: rgba(var(--ink-rgb), 0.32); transform: translateY(-2px); outline: none; }
+  .card:focus-visible { box-shadow: 0 0 0 2px var(--ai); }
+  .more { grid-column: 1 / -1; justify-self: end; padding: 2px 0; font: 500 13px/1.4 var(--sans); color: var(--soft); transition: color 0.25s var(--ease); }
+  .more:hover, .more:focus-visible { color: var(--ai); outline: none; }
+  .more:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 
   /* 入口是 AI 的补全：打开页面就以灰色衬线斜体挂着，Tab / 点击接受后才变成可点的链接 */
   .suggest { display: flex; align-items: center; gap: 12px; min-height: 30px; margin-top: 8px; font: italic 400 clamp(19px, 1.9vw, 24px)/1 var(--serif); }
@@ -140,6 +162,7 @@
   .suggest.done nav a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: -2px; height: 1px; background: var(--ai); transition: right 0.35s var(--ease); }
   .suggest.done nav a:hover::after, .suggest.done nav a:focus-visible::after { right: 0; }
   .suggest.done nav a:focus-visible { outline: none; }
+  .suggest.done nav a[aria-current] { color: var(--ink); }
   .hint {
     display: inline-flex; align-items: center; gap: 8px; padding: 5px 6px 5px 10px; border: 1px solid var(--line); border-radius: 999px;
     font: 400 11px/1 var(--mono); letter-spacing: 0.02em; color: var(--soft); background: var(--chip); backdrop-filter: blur(8px);
@@ -177,26 +200,66 @@
   .meteor-link:is(:hover, :focus-visible) span { color: var(--ai); opacity: 1; }
   .meteor-link:focus-visible { outline: 1px solid var(--ai); outline-offset: .18rem; }
   @media (hover: none) { .meteor-link span { opacity: .82; } }
-  @media (max-width: 640px) { .sign { right: 76px; } .suggest, #nav { flex-wrap: wrap; } }
+  /* 窄屏：作品卡排到署名上方一整行；字标由 sample() 按底栏实际高度往上让 */
+  @media (max-width: 1180px) {
+    .dock { right: clamp(20px, 4vw, 56px); flex-direction: column-reverse; align-items: stretch; gap: 20px; }
+    .proof { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-right: 64px; }
+  }
+  /* 矮屏手机（如 375×667）放不下英文标语，留中文定位那句 */
+  @media (max-width: 640px) and (max-height: 720px) { .sign .tag { display: none; } }
+  /* 手机：GitHub 挪到顶上和主题按钮并排，底栏占满宽度；卡片竖排、收成两行 */
+  @media (max-width: 640px) {
+    .gh { top: clamp(20px, 3.2vw, 40px); bottom: auto; right: calc(clamp(20px, 4vw, 56px) + 50px); }
+    .dock { flex-direction: column; gap: 16px; }
+    .sign { gap: 8px; }
+    .pitch { font-size: 14px; line-height: 1.6; }
+    .suggest, #nav { flex-wrap: wrap; }
+    .proof { grid-template-columns: 1fr; gap: 8px; margin-right: 0; }
+    .card { grid-template-columns: auto 1fr; align-items: baseline; column-gap: 10px; row-gap: 3px; padding: 11px 14px 12px; border-radius: 12px; }
+    .card strong { grid-row: 1; grid-column: 1; font-size: 15px; }
+    .card small { grid-row: 1; grid-column: 2; }
+    .card span { grid-column: 1 / -1; font-size: 12.5px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  }
 </style>
 </head>
 <body>
 <canvas id="c" aria-hidden="true"></canvas>
 <div id="meteor-links"></div>
 <h1 class="sr">Pairwise</h1>
+<div class="dock">
 <div class="sign">
   <b>Joy</b>
   <span class="tag" id="tag">designing &amp; building interfaces for the AI era</span>
+  <p class="pitch">AI Agent 界面工程师：做 AI 产品的界面，也用 AI agent 把产品做出来。有在线可用的作品，也有可以照着用的方法。</p>
   <div class="suggest" id="suggest">
     <nav aria-label="站点导航" id="nav">
-      <a href="/blog/" data-meteor="blog">blog</a>
-      <a href="/notes/" data-meteor="notes">notes</a>
-      <a href="/resume/" data-meteor="resume">resume</a>
-      <a href="https://markdown.pairwise.site/lp/" data-meteor="markdown">pairdown</a>
-      <a href="https://marketdeck.pairwise.site/" data-meteor="market">market</a>
+      <a href="/" aria-current="page">首页</a>
+      <a href="/work/">作品</a>
+      <a href="/blog/" data-meteor="blog">文章</a>
+      <a href="/notes/" data-meteor="notes">笔记</a>
+      <a href="/resume/" data-meteor="resume">简历</a>
     </nav>
     <span class="hint" id="hint"><span><span class="tap">tap to </span>accept</span><kbd>Tab</kbd></span>
   </div>
+</div>
+<section class="proof" aria-label="作品与方法">
+  <a class="card" href="https://marketdeck.pairwise.site/" data-meteor="market">
+    <small>行情工作台</small>
+    <strong>MarketDeck</strong>
+    <span>按自己的规则选股、跟踪进出。Rust 算价位，AI 写解读和策略，只读不下单。</span>
+  </a>
+  <a class="card" href="https://markdown.pairwise.site/lp/" data-meteor="markdown">
+    <small>Markdown 编辑器</small>
+    <strong>Pairdown</strong>
+    <span>网页和 macOS 都能用的所见即所得编辑器，文件始终是普通 .md。</span>
+  </a>
+  <a class="card" href="/blog/ai-ui-taste/">
+    <small>专栏 · 9 篇</small>
+    <strong>AI 写界面 · UI 审美</strong>
+    <span>实测 AI 写的界面，给出验收方法和能直接用的规则。</span>
+  </a>
+  <a class="more" href="/work/">全部作品，以及 AI 在里面做了什么 →</a>
+</section>
 </div>
 <button class="theme" id="theme" type="button" aria-label="切换明暗"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg></button>
 <a class="gh" href="https://github.com/Joy-jinyu" aria-label="GitHub" rel="me"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
@@ -437,7 +500,10 @@
     W = innerWidth; H = innerHeight
     galaxyLayers.clear()
     cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    const size = Math.min(W * (W < 640 ? 0.235 : 0.17), H * 0.34, 260), cy = H * (W < 640 ? 0.4 : 0.44)
+    const size = Math.min(W * (W < 640 ? 0.235 : 0.17), H * 0.34, 260)
+    // 字标默认在视口 0.4~0.44 处；底栏（署名 + 作品卡）高起来时往上让，但不顶到主题按钮
+    const dockTop = document.querySelector('.dock').getBoundingClientRect().top
+    const cy = Math.max(64 + size * 0.45, Math.min(H * (W < 640 ? 0.4 : 0.44), dockTop - size * 0.45 - 20))
     const off = document.createElement('canvas'), o = off.getContext('2d')
     off.width = W; off.height = H
     o.font = `620 ${size}px Geist`; o.letterSpacing = `${-size * 0.055}px`
@@ -567,10 +633,10 @@
     }
     requestAnimationFrame(tick)
   }
-  // 焦点还没落到任何控件上时，第一下 Tab 接受补全并落到 blog；Shift+Tab 和已在别的控件上时照常移动焦点
+  // 焦点还没落到任何控件上时，第一下 Tab 接受补全并落到第一个不是当前页的入口（作品）；Shift+Tab 和已在别的控件上时照常移动焦点
   addEventListener('keydown', (e) => {
     const unfocused = !document.activeElement || document.activeElement === document.body
-    if (e.key === 'Tab' && !e.shiftKey && unfocused && !accepted) { e.preventDefault(); accept(); links[0].focus() }
+    if (e.key === 'Tab' && !e.shiftKey && unfocused && !accepted) { e.preventDefault(); accept(); links.find((a) => !a.hasAttribute('aria-current')).focus() }
   })
   // 链接一直在 Tab 顺序里：键盘从别的路径走到任一链接，也算接受；鼠标点击会先触发 focus，要排除，交给 click 处理
   links.forEach((a) => a.addEventListener('focus', () => { if (a.matches(':focus-visible')) accept() }))
@@ -617,7 +683,7 @@
 
   // The lightweight fallback uses three bytes per point: x, y, and packed tint/brightness.
   const meteorLinks = document.getElementById('meteor-links')
-  const meteorSources = links.filter((link) => link.dataset.meteor)
+  const meteorSources = [...document.querySelectorAll('[data-meteor]')]
   const meteorIn = 1640, meteorGather = 540, meteorMorph = 680, meteorStay = 10000, meteorOut = 880
   const meteorInterval = 5000
   const clampUnit = (n) => Math.max(0, Math.min(1, n))
@@ -668,7 +734,7 @@
     const form = meteorForms[source.dataset.meteor]
     const { aspect } = form
     const blockers = [{ x: wordBox.x, y: wordBox.y, width: wordBox.w, height: wordBox.h, gap: 22 },
-      ...[document.querySelector('.sign'), themeBtn, document.querySelector('.gh')].map((el) => {
+      ...[document.querySelector('.sign'), document.querySelector('.proof'), themeBtn, document.querySelector('.gh')].map((el) => {
         const { x, y, width, height } = el.getBoundingClientRect()
         return { x, y, width, height, gap: 20 }
       }),
@@ -830,7 +896,7 @@
     if (!m.link && m.age >= arrived && fade === 0) {
       const link = document.createElement('a')
       const label = document.createElement('span')
-      label.textContent = m.source.textContent.trim()
+      label.textContent = (m.source.querySelector('strong') || m.source).textContent.trim()
       link.className = 'meteor-link'
       link.href = m.source.href
       link.append(label)
