@@ -189,11 +189,11 @@
   <span class="tag" id="tag">designing &amp; building interfaces for the AI era</span>
   <div class="suggest" id="suggest">
     <nav aria-label="站点导航" id="nav">
-      <a href="/blog/" data-meteor="blog" tabindex="-1">blog</a>
-      <a href="/notes/" data-meteor="notes" tabindex="-1">notes</a>
-      <a href="/resume/" data-meteor="resume" tabindex="-1">resume</a>
-      <a href="https://markdown.pairwise.site/lp/" data-meteor="markdown" tabindex="-1">pairdown</a>
-      <a href="https://marketdeck.pairwise.site/" data-meteor="market" tabindex="-1">market</a>
+      <a href="/blog/" data-meteor="blog">blog</a>
+      <a href="/notes/" data-meteor="notes">notes</a>
+      <a href="/resume/" data-meteor="resume">resume</a>
+      <a href="https://markdown.pairwise.site/lp/" data-meteor="markdown">pairdown</a>
+      <a href="https://marketdeck.pairwise.site/" data-meteor="market">market</a>
     </nav>
     <span class="hint" id="hint"><span><span class="tap">tap to </span>accept</span><kbd>Tab</kbd></span>
   </div>
@@ -552,10 +552,7 @@
 
   /* ---------- 入口：AI 的补全一打开就挂着，接受后才是链接 ---------- */
   let accepted = reduce
-  if (reduce) {
-    suggest.classList.add('done')
-    links.forEach((a) => a.removeAttribute('tabindex'))
-  }
+  if (reduce) suggest.classList.add('done')
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
   function accept(go) {
     if (accepted) return
@@ -566,16 +563,17 @@
       links.forEach((a, i) => a.style.setProperty('--p', Math.max(0, Math.min(1, k * (1 + 0.3 * (links.length - 1)) - i * 0.3)) * 100 + '%'))
       if (k < 1) return requestAnimationFrame(tick)
       suggest.classList.add('done')
-      links.forEach((a) => a.removeAttribute('tabindex'))
       if (go) location.href = go
     }
     requestAnimationFrame(tick)
   }
-  // 只接住焦点还没落到任何控件上时的那一下 Tab；Shift+Tab 和已在别的控件上时照常移动焦点
+  // 焦点还没落到任何控件上时，第一下 Tab 接受补全并落到 blog；Shift+Tab 和已在别的控件上时照常移动焦点
   addEventListener('keydown', (e) => {
     const unfocused = !document.activeElement || document.activeElement === document.body
-    if (e.key === 'Tab' && !e.shiftKey && unfocused && !accepted) { e.preventDefault(); accept(); setTimeout(() => links[0].focus(), 560) }
+    if (e.key === 'Tab' && !e.shiftKey && unfocused && !accepted) { e.preventDefault(); accept(); links[0].focus() }
   })
+  // 链接一直在 Tab 顺序里：键盘从别的路径走到任一链接，也算接受；鼠标点击会先触发 focus，要排除，交给 click 处理
+  links.forEach((a) => a.addEventListener('focus', () => { if (a.matches(':focus-visible')) accept() }))
   hint.addEventListener('click', () => accept())
   links.forEach((a) => a.addEventListener('click', (e) => { if (!accepted) { e.preventDefault(); accept(a.href) } }))
 
