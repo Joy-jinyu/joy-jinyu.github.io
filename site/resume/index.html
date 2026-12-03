@@ -45,7 +45,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <!-- 正文用系统字体；Geist 只给小猫（pet.js）气泡和对话按钮用，按 text= 子集化。改文案时新增的英文 / 数字 / 符号要补进 text=，否则该字会回退成系统字体 -->
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=optional&text=%20%25%27%2B%2C-.%2F0123456789%40ABCDEFGHIJKLMNOPQRSTUVWZ_abcdefghijklmnoprstuvwxyz%C2%B7%C3%97%E2%80%93%E2%80%94%E2%86%97%E2%8C%98%E2%9D%AF" rel="stylesheet" />
-<link rel="stylesheet" href="/resume/resume.css?v=1" />
+<link rel="stylesheet" href="/resume/resume.css?v=2" />
 <script src="/resume/resume.js?v=1" defer></script>
 </head>
 <body>
@@ -55,9 +55,10 @@
   <div class="topbar-in">
     <a class="brand" href="/" aria-label="Pairwise 首页"><img src="/joy-mark.png" alt="" width="36" height="36" fetchpriority="high" /><span>Pairwise</span></a>
     <nav class="links" aria-label="站点导航">
+      <a class="navl" href="/">首页</a>
+      <a class="navl" href="/work/">作品</a>
       <a class="navl" href="/blog/">文章</a>
-      <a class="navl opt" href="/blog/editor/">投稿</a>
-      <a class="navl" href="/notes/">Notes</a>
+      <a class="navl" href="/notes/">笔记</a>
       <a class="navl" href="/resume/" aria-current="page">简历</a>
     </nav>
     <button class="circ" type="button" data-pet-chat aria-label="和小猫聊聊"><span class="ai">AI</span></button>
@@ -75,14 +76,14 @@
   <!-- 名片 -->
   <section class="hero sec in" id="hero" data-sec="hero">
     <div>
-      <div class="tag rise" style="animation-delay: .1s"><span class="live" aria-hidden="true"></span><span class="mono">AI AGENT UI ENGINEER</span></div>
-      <h1 class="name" aria-label="Joy"><span class="ch" style="animation-delay: .2s" aria-hidden="true"><span class="wv">J</span></span><span class="ch" style="animation-delay: .28s" aria-hidden="true"><span class="wv">o</span></span><span class="ch" style="animation-delay: .36s" aria-hidden="true"><span class="wv">y</span></span><span class="ch dot-pop" style="animation-delay: .62s" aria-hidden="true">.</span></h1>
-      <p class="slogan rise" style="animation-delay: .7s">I build where agents <span class="hl">meet people</span>.</p>
-      <div class="cta rise" style="animation-delay: .85s">
+      <div class="tag rise" style="animation-delay: .05s"><span class="live" aria-hidden="true"></span><span class="mono">AI AGENT UI ENGINEER</span></div>
+      <h1 class="name" aria-label="Joy"><span class="ch" style="animation-delay: .1s" aria-hidden="true"><span class="wv">J</span></span><span class="ch" style="animation-delay: .15s" aria-hidden="true"><span class="wv">o</span></span><span class="ch" style="animation-delay: .2s" aria-hidden="true"><span class="wv">y</span></span><span class="ch dot-pop" style="animation-delay: .3s" aria-hidden="true">.</span></h1>
+      <p class="slogan rise" style="animation-delay: .25s">I build where agents <span class="hl">meet people</span>.</p>
+      <div class="cta rise" style="animation-delay: .35s">
         <a class="pill dark" href="https://t.me/joy_jinyu">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>Telegram
         </a>
-        <a class="pill ghost" href="/">个人网站</a>
+        <a class="pill ghost" href="/work/">看作品</a>
         <button class="pill ghost" type="button" data-print>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>下载简历
         </button>
@@ -121,10 +122,30 @@
     </div>
   </section>
 
+  <!-- 经历：只用本页 meta 里已有的事实（行业、年限、职责），不写公司名 -->
+  <section class="sec" id="exp" data-sec="exp">
+    <div class="sec-head"><span class="sec-num mono rise">02</span><h2 class="rise" style="animation-delay: .05s">经历</h2><span class="sec-line" aria-hidden="true"></span></div>
+    <div class="sec-body exp">
+      <div class="rise" style="animation-delay: .12s"><div class="card exp-years">
+        <div class="exp-num"><span class="mono">9</span>年</div>
+        <div class="card-desc">Web 前端经验</div>
+      </div></div>
+      <div class="rise" style="animation-delay: .2s"><div class="card">
+        <div class="meta mono">金融 · AI Agent 平台</div>
+        <div class="card-title">AI 应用前端工程师</div>
+        <ul class="exp-list">
+          <li>负责平台的前端基建</li>
+          <li>负责对话核心链路</li>
+        </ul>
+        <div class="chips"><span class="chip">React / TypeScript</span><span class="chip">AI 驱动研发</span><span class="chip">全栈交付</span></div>
+      </div></div>
+    </div>
+  </section>
+
   <!-- 项目：每个项目一行，点开后是可以直接操作的在线演示（逻辑在 resume.js） -->
   <section class="sec" id="proj" data-sec="proj">
     <div class="sec-head">
-      <span class="sec-num mono rise">02</span><h2 class="rise" style="animation-delay: .05s">项目</h2><span class="sec-line" aria-hidden="true"></span>
+      <span class="sec-num mono rise">03</span><h2 class="rise" style="animation-delay: .05s">项目</h2><span class="sec-line" aria-hidden="true"></span>
       <div class="seg rise" role="group" aria-label="筛选项目" style="animation-delay: .1s">
         <span class="seg-ind" aria-hidden="true"></span>
         <button type="button" aria-pressed="true" data-filter="all">全部 <span class="mono">5</span></button>
@@ -137,7 +158,7 @@
       <article class="proj open" data-proj="md" data-own>
         <button class="proj-head" type="button" aria-expanded="true" aria-controls="pb-md">
           <span class="tile" aria-hidden="true" style="width: 52px; height: 52px; background: var(--chart-blue); font-size: 15px">MD</span>
-          <span style="flex-grow: 1; min-width: 0"><span class="proj-title"><span class="proj-name">MarketDeck</span><span class="badge">我做的</span></span><span class="proj-desc">用 Native Shell 构建的桌面行情应用，支持自选股和实时行情。</span></span>
+          <span style="flex-grow: 1; min-width: 0"><span class="proj-title"><span class="proj-name">MarketDeck</span><span class="badge">我做的</span></span><span class="proj-desc">用 Native Shell 构建的桌面行情应用，支持自选股和实时行情。</span><span class="proj-ai"><b class="mono">AI</b>在产品里，AI 只能从规则算好的价位里挑结论；开发上 AI agent 负责 TDD 实现，我定方向和验收。</span></span>
           <span class="try">收起</span><span class="chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
         </button>
         <div class="proj-body" id="pb-md"><div class="proj-clip"><div class="proj-inner">
@@ -158,14 +179,14 @@
               </div>
             </div>
           </div>
-          <div class="acts"><a class="pill dark sm" href="https://marketdeck.pairwise.site/">打开 MarketDeck<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
+          <div class="acts"><a class="pill dark sm" href="https://marketdeck.pairwise.site/">打开 MarketDeck<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a><a class="pill ghost sm" href="/work/">在作品页看 AI 怎么参与</a></div>
         </div></div></div>
       </article>
 
       <article class="proj" data-proj="pd" data-own>
         <button class="proj-head" type="button" aria-expanded="false" aria-controls="pb-pd">
           <span class="tile" aria-hidden="true" style="width: 52px; height: 52px; background: var(--chart-violet); font-size: 15px">Pd</span>
-          <span style="flex-grow: 1; min-width: 0"><span class="proj-title"><span class="proj-name">Pairdown</span><span class="badge">我做的</span></span><span class="proj-desc">面向 Web 和 macOS 的所见即所得 Markdown 编辑器，文档保存在本地。</span></span>
+          <span style="flex-grow: 1; min-width: 0"><span class="proj-title"><span class="proj-name">Pairdown</span><span class="badge">我做的</span></span><span class="proj-desc">面向 Web 和 macOS 的所见即所得 Markdown 编辑器，文档保存在本地。</span><span class="proj-ai"><b class="mono">AI</b>66 个非合并提交里 45 个与 Claude 共著，680 项测试兜底；AI 改写选中文段在分支上开发，尚未合入主线。</span></span>
           <span class="try">在线试试</span><span class="chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
         </button>
         <div class="proj-body" id="pb-pd"><div class="proj-clip"><div class="proj-inner">
@@ -186,7 +207,7 @@
             </div>
             <div class="demo-foot"><span style="display: inline-flex; align-items: center; gap: 6px"><span class="save-dot" id="pd-dot"></span><span id="pd-save">已保存到本地</span></span><span class="mono"><span id="pd-count">0</span> 字符</span></div>
           </div>
-          <div class="acts"><a class="pill dark sm" href="https://markdown.pairwise.site/lp/">打开 Pairdown<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
+          <div class="acts"><a class="pill dark sm" href="https://markdown.pairwise.site/lp/">打开 Pairdown<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a><a class="pill ghost sm" href="/work/">在作品页看 AI 怎么参与</a></div>
         </div></div></div>
       </article>
 
@@ -259,7 +280,7 @@
       <article class="proj" data-proj="pw" data-own>
         <button class="proj-head" type="button" aria-expanded="false" aria-controls="pb-pw">
           <span class="tile" aria-hidden="true" style="width: 52px; height: 52px; background: var(--brand); font-size: 15px">Pw</span>
-          <span style="flex-grow: 1; min-width: 0"><span class="proj-title"><span class="proj-name">pairwise.site</span><span class="badge">我做的</span></span><span class="proj-desc">我的个人站。主页上的 three.js 小猫能读当前页面并回答问题。</span></span>
+          <span style="flex-grow: 1; min-width: 0"><span class="proj-title"><span class="proj-name">pairwise.site</span><span class="badge">我做的</span></span><span class="proj-desc">我的个人站。主页上的 three.js 小猫能读当前页面并回答问题。</span><span class="proj-ai"><b class="mono">AI</b>小猫用访客自己配置的模型 key 对话；整站和 Claude 协作迭代。</span></span>
           <span class="try">在线试试</span><span class="chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
         </button>
         <div class="proj-body" id="pb-pw"><div class="proj-clip"><div class="proj-inner">
@@ -280,6 +301,7 @@
           <div class="acts">
             <a class="pill dark sm" href="/">访问网站<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
             <button class="pill ghost sm" type="button" data-pet-chat>和小猫聊聊</button>
+            <a class="pill ghost sm" href="/work/">在作品页看 AI 怎么参与</a>
           </div>
         </div></div></div>
       </article>
@@ -289,21 +311,30 @@
 
   <!-- 写作 -->
   <section class="sec" id="write" data-sec="write">
-    <div class="sec-head"><span class="sec-num mono rise">03</span><h2 class="rise" style="animation-delay: .05s">写作</h2><span class="sec-line" aria-hidden="true"></span></div>
+    <div class="sec-head"><span class="sec-num mono rise">04</span><h2 class="rise" style="animation-delay: .05s">写作</h2><span class="sec-line" aria-hidden="true"></span></div>
     <div class="sec-body grid2">
-      <div class="rise" style="animation-delay: .12s"><a class="card" href="/blog/" data-tilt>
+      <div class="rise" style="animation-delay: .08s"><a class="card" href="/blog/ai-ui-taste/" data-tilt>
+        <div class="card-top" style="align-items: center">
+          <span class="tile" aria-hidden="true" style="width: 48px; height: 48px; background: var(--chart-blue); font-size: 14px">UI</span>
+          <span class="meta mono">专栏</span>
+        </div>
+        <div class="card-title" style="margin-top: 8px">AI 写界面 · UI 审美</div>
+        <div class="card-desc">AI 写得出界面，写不出分寸。每篇挑一类细节，实测 AI 的产出，讲清原理、验收方法和能直接用的规则。</div>
+        <span class="go">从导读读起<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a></div>
+      <div class="rise" style="animation-delay: .16s"><a class="card" href="/blog/" data-tilt>
         <div class="card-top" style="align-items: center">
           <span class="tile" aria-hidden="true" style="width: 48px; height: 48px; background: var(--chart-violet)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
         </div>
-        <div class="card-title" style="margin-top: 8px">Project Blog</div>
+        <div class="card-title" style="margin-top: 8px">文章</div>
         <div class="card-desc">记录项目里的设计取舍、AI 应用开发和前端工程实践。</div>
         <span class="go">去看看<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </a></div>
-      <div class="rise" style="animation-delay: .2s"><a class="card" href="/notes/" data-tilt>
+      <div class="rise" style="animation-delay: .24s"><a class="card" href="/notes/" data-tilt>
         <div class="card-top">
           <span class="tile" aria-hidden="true" style="width: 48px; height: 48px; background: var(--chart-orange)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12l4 4v12H4z"/><path d="M8 12h8M8 16h5"/></svg></span>
         </div>
-        <div class="card-title" style="margin-top: 8px">Notes</div>
+        <div class="card-title" style="margin-top: 8px">笔记</div>
         <div class="card-desc">整理开发中反复用到的技术笔记。</div>
         <span class="go">去看看<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </a></div>
@@ -312,7 +343,7 @@
 
   <!-- 技术栈 -->
   <section class="sec" id="stack" data-sec="stack">
-    <div class="sec-head"><span class="sec-num mono rise">04</span><h2 class="rise" style="animation-delay: .05s">技术栈</h2><span class="sec-line" aria-hidden="true"></span></div>
+    <div class="sec-head"><span class="sec-num mono rise">05</span><h2 class="rise" style="animation-delay: .05s">技术栈</h2><span class="sec-line" aria-hidden="true"></span></div>
     <div class="sec-body stack">
       <button class="stack-chip pop" type="button" style="animation-delay: 0.12s"><span class="sdot" aria-hidden="true" style="background: var(--chart-blue)"></span>React</button>
       <button class="stack-chip pop" type="button" style="animation-delay: 0.16s"><span class="sdot" aria-hidden="true" style="background: var(--chart-violet)"></span>TypeScript</button>
@@ -339,6 +370,7 @@
 <!-- 章节导航：滚过首屏后从底部升起 -->
 <nav class="dock" id="dock" aria-label="页面章节">
   <a href="#focus" data-dock="focus">方向</a>
+  <a href="#exp" data-dock="exp">经历</a>
   <a href="#proj" data-dock="proj">项目</a>
   <a href="#write" data-dock="write">写作</a>
   <a href="#stack" data-dock="stack">技术栈</a>
