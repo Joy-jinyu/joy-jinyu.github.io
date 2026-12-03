@@ -1,0 +1,102 @@
+/* 作品页独有的样式。token、顶栏、.card / .pill / .badge / .sec-head 都来自 /resume/resume.css */
+
+.wk-main { padding-top: 72px; }
+.wk-hero { max-width: 760px; }
+.wk-h1 { position: relative; z-index: 0; margin: 20px 0 0; font-size: 52px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
+.wk-lead { margin: 20px 0 0; font-size: 18px; line-height: 1.75; color: var(--muted-foreground); }
+.wk-toc { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 8px; }
+.wk-toc .mono { font-size: 11px; opacity: .6; }
+
+.wk-sec { margin-top: 96px; }
+.wk-intro { margin: 12px 0 0; max-width: 680px; font-size: var(--fs-s2); line-height: 1.75; color: var(--muted-foreground); }
+.wk-stack { display: flex; flex-direction: column; gap: 24px; }
+.wk-grid { align-items: stretch; }
+
+.wk-sec .card-title { margin: 0; }
+.wk-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge.wk-warn { background: rgba(var(--warning-rgb), .16); color: var(--foreground); }
+.wk-one { margin: 0; font-size: var(--fs-s2); line-height: 1.75; }
+.wk-one code, .wk-dl code { font-family: var(--mono); font-size: .9em; padding: 1px 5px; border-radius: 5px; background: rgba(var(--foreground-rgb), .06); }
+.wk-ai { display: inline-grid; place-items: center; height: 18px; padding: 0 6px; border-radius: 6px; background: rgba(var(--primary-rgb), .16); color: var(--foreground); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+.wk-role-line { margin: 0; font-size: var(--fs-l1); line-height: 1.7; color: var(--muted-foreground); }
+.wk-role-line .wk-ai { margin-right: 4px; }
+.wk-note { margin: 0; font-size: var(--fs-l1); line-height: 1.7; color: var(--muted-foreground); }
+
+/* 证据链接：下划线用主色，字用前景色，保证浅色主题下的对比度 */
+.wk-ev { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--fs-l1); flex-grow: 1; align-content: flex-start; }
+.wk-ev a { text-decoration: underline; text-decoration-color: rgba(var(--primary-rgb), .7); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.wk-ev a:hover { text-decoration-color: var(--foreground); }
+.card .acts { margin-top: 4px; }
+
+/* 主打产品：左文右图 */
+.card.wk-feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; padding: 32px; }
+.wk-feature-text { display: flex; flex-direction: column; gap: 14px; }
+.wk-feature .card-title { font-size: 30px; }
+.wk-role { padding: 16px 18px; border-radius: 16px; background: rgba(var(--primary-rgb), .06); border: 1px solid rgba(var(--primary-rgb), .18); }
+.wk-role-h { margin: 0 0 10px; display: flex; align-items: center; gap: 6px; font-size: var(--fs-l1); font-weight: 600; }
+.wk-dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; font-size: var(--fs-l1); line-height: 1.7; }
+.wk-dl dt { font-weight: 600; white-space: nowrap; }
+.wk-dl dd { margin: 0; color: var(--muted-foreground); }
+
+.wk-shots { display: grid; gap: 12px; align-content: start; }
+.wk-shots-md { grid-template-columns: minmax(0, 1fr) minmax(0, .4fr); }
+.wk-shots-md .wk-shot-main { grid-column: 1 / -1; }
+.wk-shots-pd { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wk-shot { margin: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.wk-shot a { display: block; border-radius: 12px; overflow: hidden; border: 1px solid rgba(var(--foreground-rgb), .1); background: var(--muted-bg); transition: border-color var(--ease-fast), transform .3s cubic-bezier(.2,.9,.3,1.3); }
+.wk-shot a:hover { border-color: rgba(var(--primary-rgb), .5); transform: translateY(-2px); }
+.wk-shot img { display: block; width: 100%; height: auto; }
+.wk-shot-phone img { max-height: 340px; object-fit: cover; object-position: top; }
+.wk-shot figcaption { font-size: 12px; line-height: 1.5; color: var(--muted-foreground); }
+.wk-only-narrow { display: none; }
+
+/* modelgate 请求流程 */
+.wk-flow { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0; }
+.wk-flow li { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 8px 12px 8px 28px; }
+.wk-flow li::before { content: ""; position: absolute; left: 9px; top: 15px; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--primary); background: var(--card); }
+.wk-flow li + li::after { content: ""; position: absolute; left: 13px; top: -6px; height: 18px; border-left: 2px dashed rgba(var(--primary-rgb), .5); }
+.wk-flow-k { font-size: var(--fs-l1); font-weight: 600; }
+.wk-flow-v { font-size: 12px; color: var(--muted-foreground); }
+
+/* 工作流五步 */
+.wk-steps { margin: 0; padding: 0; list-style: none; counter-reset: st; display: flex; flex-wrap: wrap; gap: 6px; }
+.wk-steps li { counter-increment: st; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 6px; border-radius: 999px; background: rgba(var(--primary-rgb), .1); border: 1px solid rgba(var(--primary-rgb), .22); font-size: var(--fs-l1); }
+.wk-steps li::before { content: counter(st); display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--card); font: 600 11px/1 var(--mono); }
+
+/* 开源贡献：一行一条 */
+.wk-oss { margin: 24px 0 0; padding: 0; list-style: none; border-radius: 20px; border: 1px solid rgba(var(--foreground-rgb), .08); background: var(--card); overflow: hidden; }
+.wk-oss-row { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto 72px; align-items: center; gap: 16px; padding: 14px 22px; font-size: var(--fs-s2); }
+.wk-oss-row + .wk-oss-row { border-top: 1px solid rgba(var(--foreground-rgb), .07); }
+.wk-oss-repo { font-size: 13px; font-weight: 600; }
+.wk-oss-desc { line-height: 1.6; }
+.wk-oss-tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(var(--primary-rgb), .14); white-space: nowrap; }
+.wk-oss-tag:empty { visibility: hidden; }
+.wk-oss-link { justify-self: end; font-size: 13px; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(var(--primary-rgb), .7); text-underline-offset: 3px; }
+
+@media (max-width: 900px) {
+  .card.wk-feature { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .wk-h1 { font-size: 40px; }
+}
+@media (max-width: 640px) {
+  .wk-main { padding-top: 40px; }
+  .wk-h1 { font-size: 32px; }
+  .wk-lead { font-size: 16px; }
+  .wk-sec { margin-top: 72px; }
+  .card.wk-feature { padding: 20px; }
+  .card { padding: 20px; }
+  .wk-feature .card-title { font-size: 26px; }
+  .wk-dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .wk-dl dd + dt { margin-top: 8px; }
+  .wk-shots-pd { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .wk-shots-pd .wk-shot:not(.wk-only-narrow) { display: none; }
+  .wk-only-narrow { display: flex; max-width: 260px; }
+  .wk-shot-phone img { max-height: none; }
+  .wk-oss-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 14px 16px; }
+  .wk-oss-desc { grid-column: 1 / -1; grid-row: 2; }
+  .wk-oss-tag { grid-column: 1; grid-row: 3; justify-self: start; }
+  .wk-oss-link { grid-column: 2; grid-row: 1; }
+  .wk-oss-tag:empty { display: none; }
+}
+
+/* 直接压在画布底色上的说明文字：简历 token 的 muted 在浅色画布上只有 4.29:1，这里加深到 4.5:1 以上 */
+.wk-lead, .wk-intro, .wk-sec .sec-num { color: rgba(var(--foreground-rgb), .68); }

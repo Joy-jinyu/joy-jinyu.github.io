@@ -1,0 +1,1324 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  // 主题：?theme= 参数优先，其次是与简历、博客、笔记站共用的 starlight-theme 记忆；都没有时跟随系统外观（TYPE-20）
+  (function () {
+    var q = new URLSearchParams(location.search).get("theme"), s = "";
+    try { s = localStorage.getItem("starlight-theme") || ""; } catch (e) {}
+    var sys = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+    document.documentElement.dataset.theme = q === "light" || q === "dark" ? q : s === "light" || s === "dark" ? s : sys;
+    document.documentElement.classList.add("js");
+  })();
+</script>
+<title>Pairwise · Joy｜AI 时代的设计与前端</title>
+<!-- SEO：描述、规范网址、分享卡片（og.png 由 og.html 渲染而来）、结构化数据 -->
+<meta name="description" content="Pairwise 是 Joy 的个人站：AI 时代的设计与前端。这里有 AI 应用开发博客、前端技术笔记和简历。" />
+<meta name="author" content="Joy" />
+<meta name="theme-color" content="#050608" />
+<link rel="canonical" href="https://www.pairwise.site/" />
+<link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+<link rel="alternate" type="application/rss+xml" title="Pairwise 博客" href="/blog/rss.xml" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Pairwise" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:url" content="https://www.pairwise.site/" />
+<meta property="og:title" content="Pairwise · Joy" />
+<meta property="og:description" content="Pairwise 是 Joy 的个人站：AI 时代的设计与前端。这里有 AI 应用开发博客、前端技术笔记和简历。" />
+<meta property="og:image" content="https://www.pairwise.site/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Pairwise · Joy" />
+<meta name="twitter:description" content="Pairwise 是 Joy 的个人站：AI 时代的设计与前端。这里有 AI 应用开发博客、前端技术笔记和简历。" />
+<meta name="twitter:image" content="https://www.pairwise.site/og.png" />
+<!-- WebSite 的 name 决定 Google 搜索结果里显示的站点名；Person 描述页面主人 -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+  {
+    "@type": "WebSite",
+    "@id": "https://www.pairwise.site/#website",
+    "name": "Pairwise",
+    "alternateName": ["Pairwise AI", "pairwise.site", "Pairwise · Joy"],
+    "description": "Joy 的个人站：AI 应用前端工程简历、AI 应用开发博客和前端技术笔记。",
+    "url": "https://www.pairwise.site/",
+    "inLanguage": "zh-CN",
+    "publisher": { "@id": "https://www.pairwise.site/#joy" }
+  },
+  {
+  "@type": "Person",
+  "@id": "https://www.pairwise.site/#joy",
+  "name": "Joy",
+  "jobTitle": "AI 应用前端工程师",
+  "description": "9 年 Web 前端经验，负责金融 AI Agent 平台的前端基建与对话核心链路。",
+  "url": "https://www.pairwise.site/",
+  "image": "https://www.pairwise.site/joy-mark.png",
+  "alumniOf": { "@type": "CollegeOrUniversity", "name": "成都东软学院" },
+  "knowsAbout": ["React", "TypeScript", "Next.js", "Vue", "AI Agent", "LLM 应用前端", "前端工程化", "性能优化"],
+  "sameAs": ["https://t.me/joy_jinyu", "https://github.com/Joy-jinyu"]
+  },
+  {
+  "@type": "WebApplication",
+  "@id": "https://markdown.pairwise.site/#app",
+  "name": "Pairdown",
+  "url": "https://markdown.pairwise.site/",
+  "description": "Joy 做的所见即所得 Markdown 编辑器：文档保持纯 .md 文件，支持表格、公式、Mermaid 图，可选 GitHub 同步。",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@id": "https://www.pairwise.site/#joy" }
+  }
+  ]
+}
+</script>
+<link rel="icon" type="image/png" href="/favicon.png" />
+<!-- Cloudflare Web Analytics：域名是 DNS only 不走代理，后台的自动注入不生效，只能手动放脚本；同一段还在 resume、博客 Base.astro、笔记 astro.config.mjs 里 -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "cfd1847ac0c347a4a677b092214a258d"}'></script>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./particle-models.css">
+<style>
+  /*
+   * 设计依据是博客 macOS 系列的规则清单（blog/public/lab/macos/rules.json），注释里的编号就是规则 id。
+   * 颜色按语义取名（TYPE-10）：label / secondary 是文字，separator 是分隔线，surface 是内容层的底，glass 只给工具栏（BAR-01）
+   */
+  :root {
+    --bg: #050608; --ink: #eef0f3; --ink-rgb: 238, 240, 243;
+    --label: rgba(var(--ink-rgb), 0.92); --secondary: rgba(var(--ink-rgb), 0.64); --ghost: rgba(var(--ink-rgb), 0.24);
+    --separator: rgba(var(--ink-rgb), 0.12); --line: var(--separator);
+    --surface: #101215; --surface-2: #16191d; --well: rgba(var(--ink-rgb), 0.05);
+    --glass: rgba(22, 24, 28, 0.6); --glass-edge: rgba(255, 255, 255, 0.1);
+    --ai: #3ee6d2; --ai-ink: #00231f; --focus: rgba(62, 230, 210, 0.72);
+    --you: #f4f4ef; --you-ink: #0b0c0e; --chip: rgba(255, 255, 255, 0.04); --panel: rgba(10, 12, 14, 0.85); --shadow: rgba(0, 0, 0, 0.55);
+    --win-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 18px 48px rgba(0, 0, 0, 0.5);
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Geist", system-ui, sans-serif;
+    --serif: "Instrument Serif", serif;
+    --mono: "SF Mono", "Geist Mono", Menlo, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    /* 弹簧：阻尼比 0.78、响应 0.42 s 的解析解采样成 linear()；不支持的浏览器退回上面的 --ease */
+    --spring: var(--ease);
+    --gutter: clamp(20px, 4vw, 56px);
+  }
+  @supports (transition-timing-function: linear(0, 1)) {
+    :root { --spring: linear(0, 0.069, 0.222, 0.4, 0.568, 0.71, 0.82, 0.901, 0.955, 0.989, 1.008, 1.017, 1.02, 1.019, 1.016, 1.012, 1.009, 1.006, 1); }
+  }
+  /* 浅色：米白纸面 + 墨色粒子。--ai 比画布 PAL.light.ai 更深，是为了文字在米白底上达到 4.5:1（TYPE-13）；画布上的青色只用于图形 */
+  :root[data-theme="light"] {
+    --bg: #f6f6f3; --ink: #0d0e11; --ink-rgb: 13, 14, 17;
+    --label: rgba(var(--ink-rgb), 0.9); --secondary: rgba(var(--ink-rgb), 0.64); --ghost: rgba(var(--ink-rgb), 0.26);
+    --separator: rgba(var(--ink-rgb), 0.1);
+    --surface: #ffffff; --surface-2: #fbfbf9; --well: rgba(var(--ink-rgb), 0.04);
+    --glass: rgba(255, 255, 255, 0.62); --glass-edge: rgba(0, 0, 0, 0.08);
+    --ai: #08776d; --ai-ink: #ffffff; --focus: rgba(8, 119, 109, 0.6);
+    --you: #0d0e11; --you-ink: #f6f6f3; --chip: rgba(255, 255, 255, 0.6); --panel: rgba(255, 255, 255, 0.92); --shadow: rgba(0, 0, 0, 0.18);
+    --win-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.06), 0 16px 40px rgba(0, 0, 0, 0.12);
+  }
+  /* 明暗切换的圆形扩散：关掉默认的交叉淡入，新画面由脚本用 clip-path 从点击处展开 */
+  .theme-reveal::view-transition-old(root),
+  .theme-reveal::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { min-height: 100svh; overflow-x: hidden; background: var(--bg); color: var(--label); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  /* 首屏空白处指针落在画布 #c 上（.hero 不接指针），所以画布和流星链接也要隐藏系统光标 */
+  @media (pointer: fine) { html.own-cursor :is(#c, .hero, .hero *, #meteor-links, #meteor-links *) { cursor: none !important; } }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  a { color: inherit; text-decoration: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* 焦点环：框外 3、框内 0.5，宽 3.5，跟着圆角（PTR-12） */
+  :focus-visible { outline: 3.5px solid var(--focus); outline-offset: -0.5px; }
+
+  /* ---------- 首屏：粒子字标 + 署名 + 导航，空白处不接指针，点下去落到画布上触发粒子散开 ---------- */
+  .hero { position: relative; min-height: 100svh; pointer-events: none; }
+  .dock {
+    position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(24px, 4vw, 52px);
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 32px;
+  }
+  .sign, .scroll-cue { pointer-events: auto; }
+  .sign { display: grid; gap: 10px; max-width: 32rem; }
+  /* 字号只取 macOS 文字样式（TYPE-02）：名字 largeTitle 26/32，定位 title3 15，系统字体不加字距（TYPE-08） */
+  .sign b { font: 700 26px/32px var(--sans); color: var(--label); }
+  .sign .tag { font: italic 400 clamp(19px, 1.9vw, 24px)/1.2 var(--serif); color: var(--secondary); }
+  /* 两到三行的说明，行高放宽到 22（TYPE-04 允许长段落加大行高） */
+  .pitch { max-width: 28em; font: 400 15px/22px var(--sans); color: var(--label); text-wrap: pretty; }
+  .scroll-cue {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px 0 12px; border-radius: 999px;
+    font: 500 13px/16px var(--sans); color: var(--secondary); background: var(--glass); border: 0.5px solid var(--glass-edge);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+    transition: color 0.2s var(--ease), background-color 0.2s var(--ease);
+  }
+  .scroll-cue:hover { color: var(--label); }
+  .scroll-cue svg { width: 12px; height: 12px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-cue svg { animation: cue 2.4s var(--spring) 3s 2; }
+    @keyframes cue { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(3px); } }
+  }
+
+  /* 入口是 AI 的补全：打开页面就以灰色挂着，Tab / 点击接受后才变成可点的链接 */
+  .suggest { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-height: 30px; margin-top: 6px; font: 500 17px/22px var(--sans); }
+  @keyframes blink { 50% { opacity: 0; } }
+  nav { display: flex; gap: 2px; }
+  /* 打字机：没打到的部分仍在 DOM 里，只是隐藏，排版不跳、搜索引擎能读全文 */
+  .tag .rest { visibility: hidden; }
+  .tag .tc { display: inline-block; width: 2px; height: 0.9em; margin: 0 1px 0 2px; vertical-align: -0.1em; border-radius: 1px; background: var(--ai); }
+  .tag .tc.blink { animation: blink 1.05s steps(1) infinite; }
+  .tag .tc.gone { opacity: 0; transition: opacity 0.3s; animation: none; }
+  nav a {
+    position: relative; padding: 5px 8px; border-radius: 7px; color: transparent;
+    background: linear-gradient(90deg, var(--ai) 0 var(--p, 0%), var(--ghost) var(--p, 0%) 100%);
+    -webkit-background-clip: text; background-clip: text;
+  }
+  nav a:first-child { margin-left: -8px; }
+  .suggest.done nav a { color: var(--secondary); background: none; transition: color 0.2s var(--ease), background-color 0.2s var(--ease); }
+  .suggest:not(.done) nav a { cursor: pointer; }
+  /* 无边框的导航项悬停时露出底色，不位移不放大（PTR-06） */
+  .suggest.done nav a:hover { color: var(--label); background-color: var(--well); }
+  .suggest.done nav a[aria-current] { color: var(--ai); }
+  .hint {
+    display: inline-flex; align-items: center; gap: 8px; padding: 5px 6px 5px 10px; border: 0.5px solid var(--glass-edge); border-radius: 999px;
+    font: 400 11px/1 var(--mono); color: var(--secondary); background: var(--glass);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    cursor: pointer; transition: opacity 0.25s var(--ease);
+  }
+  .hint kbd { padding: 3px 6px; border: 0.5px solid var(--separator); border-bottom-width: 1.5px; border-radius: 5px; color: var(--label); font: 500 10px/1 var(--mono); }
+  .suggest.done .hint { opacity: 0; pointer-events: none; }
+  .hint .tap { display: none; }
+  @media (hover: none) { .hint kbd { display: none; } .hint .tap { display: inline; } }
+
+  /* 工具栏：主题和 GitHub 相邻，共用一块玻璃胶囊（BAR-17）；放在顶上，关键控件不放窗口底部（WIN-10）；玻璃只给这一层（BAR-01） */
+  .toolbar {
+    position: fixed; z-index: 5; top: clamp(16px, 2.6vw, 32px); right: var(--gutter); display: flex; padding: 3px; border-radius: 999px;
+    background: var(--glass); border: 0.5px solid var(--glass-edge); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
+  }
+  /* 工具栏按钮直径 36（WIN-03 unified） */
+  .tb {
+    display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: none; color: var(--secondary);
+    cursor: pointer; font: inherit; transition: color 0.2s var(--ease), background-color 0.2s var(--ease);
+  }
+  .tb:hover { color: var(--label); background-color: var(--well); }
+  .tb svg { width: 17px; height: 17px; }
+  .theme .moon, :root[data-theme="light"] .theme .sun { display: none; }
+  :root[data-theme="light"] .theme .moon { display: block; }
+
+  /* 两个光标：Joy 是访客的指针，AI 跟着它结对 */
+  .cursor { position: fixed; left: 0; top: 0; z-index: 10; pointer-events: none; will-change: transform; opacity: 0; transition: opacity 0.3s var(--ease); }
+  .cursor.on { opacity: 1; }
+  /* 访客一动 AI 就要立刻不见：只淡入，不淡出 */
+  .cursor.ai:not(.on) { transition: none; }
+  .cursor svg { display: block; width: 17px; height: 17px; overflow: visible; filter: drop-shadow(0 3px 8px var(--shadow)); transform-origin: 2px 2px; transition: transform 0.2s var(--ease); }
+  .cursor b { position: absolute; left: 13px; top: 15px; padding: 4px 8px 5px; border-radius: 3px 999px 999px 999px; font: 500 11px/1 var(--sans); white-space: nowrap; transition: transform 0.25s var(--ease); transform-origin: 0 0; }
+  .cursor.you b { background: var(--you); color: var(--you-ink); }
+  .cursor.you path { fill: var(--you); stroke: var(--you-ink); }
+  .cursor.ai path { fill: var(--ai); stroke: var(--ai-ink); }
+  .cursor.ai b { background: var(--ai); color: var(--ai-ink); }
+  .cursor.you.press svg { transform: scale(0.86); }
+  .cursor.you.link b { transform: scale(1.08); }
+  .meteor-canvas { pointer-events: none; opacity: .52; filter: saturate(.66) blur(.04rem); }
+  .meteor-canvas[hidden] { display: none; }
+  .meteor-link:not([hidden]) {
+    position: fixed; display: grid; align-items: end; justify-items: center; padding-bottom: .25rem;
+    border-radius: .5rem; color: var(--ink); touch-action: manipulation;
+  }
+  .meteor-link span {
+    border-radius: 100vmax; padding: .32rem .65rem; background: var(--panel);
+    color: var(--secondary); font: 500 .68rem/1 var(--mono);
+    opacity: 0; transition: opacity .2s var(--ease);
+  }
+  .meteor-link:is(:hover, :focus-visible) span { color: var(--ai); opacity: 1; }
+  @media (hover: none) { .meteor-link span { opacity: .82; } }
+
+  /* ---------- 成果区：盖在画布上的不透明内容层（内容层不用玻璃，BAR-01） ---------- */
+  .content { position: relative; z-index: 1; background: var(--bg); padding: 0 var(--gutter) 56px; }
+  /* 上沿 120px 渐变，让星空自然沉到内容底下，没有一条硬边 */
+  .content::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 120px; background: linear-gradient(to bottom, transparent, var(--bg)); pointer-events: none; }
+  .content > section, .content > footer { max-width: 1120px; margin: 0 auto; }
+  .content > section { padding-top: 72px; }
+  .content > section:first-child { padding-top: 24px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 600 11px/14px var(--sans); color: var(--ai); }
+  .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  /* 区块标题 title1 22/26 semibold，说明 body 13，行高放宽到 20（TYPE-02、TYPE-04） */
+  .content h2 { margin-top: 8px; font: 600 22px/26px var(--sans); color: var(--label); text-wrap: balance; }
+  .lede { max-width: 40em; margin-top: 8px; font: 400 13px/20px var(--sans); color: var(--secondary); text-wrap: pretty; }
+  .src { font: 400 11px/14px var(--sans); color: var(--secondary); }
+
+  /* 作品：真截图套一个窗口外壳。标题栏 32、红绿灯直径 12（按窗口缩小后的比例取，系统是 14 / 32，WIN-01、WIN-02），圆角 12 */
+  .apps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
+  .app { display: grid; grid-template-rows: auto 1fr; gap: 18px; min-width: 0; }
+  .win {
+    position: relative; display: block; overflow: hidden; border-radius: 12px; background: var(--surface-2); box-shadow: var(--win-shadow);
+    transition: transform 0.5s var(--spring), box-shadow 0.25s var(--ease);
+  }
+  .win-bar {
+    position: absolute; inset: 0 0 auto; z-index: 1; display: flex; align-items: center; height: 32px; padding: 0 12px;
+    background: var(--glass); border-bottom: 0.5px solid var(--glass-edge);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8);
+  }
+  .lights { display: flex; gap: 8px; }
+  .lights i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.14); }
+  .lights i:nth-child(2) { background: #febc2e; }
+  .lights i:nth-child(3) { background: #28c840; }
+  .win-title { position: absolute; left: 0; right: 0; text-align: center; font: 700 13px/16px var(--sans); color: var(--label); pointer-events: none; }
+  /* 两张截图原始比例不同，统一裁成 16:10、贴顶对齐，两扇窗等高 */
+  .win img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; margin-top: 32px; background: var(--well); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .app:hover .win { transform: translateY(-3px); }
+  }
+  .app-body { display: grid; align-content: start; gap: 8px; }
+  .app-kind { font: 500 11px/14px var(--sans); color: var(--secondary); }
+  .app h3 { font: 600 17px/22px var(--sans); }
+  .app h3 a { display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; }
+  .app h3 a:hover { color: var(--ai); }
+  .app h3 .arr { font-weight: 400; color: var(--secondary); transition: transform 0.35s var(--spring); }
+  .app h3 a:hover .arr { transform: translate(2px, -2px); }
+  .app p { font: 400 13px/20px var(--sans); color: var(--secondary); text-wrap: pretty; }
+  .ai-line { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; padding: 10px 12px; border-radius: 10px; background: var(--well); }
+  .ai-line .ai-tag { margin-top: 2px; padding: 2px 6px; border-radius: 5px; font: 600 10px/13px var(--mono); color: var(--ai-ink); background: var(--ai); }
+  .app .ai-line p { color: var(--label); }
+  .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  /* 按钮高 28、胶囊（CTL-01 large / CTL-03）；并排间距 8（CTL-21）；带边框的按钮悬停不变（PTR-05） */
+  .btn {
+    display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 14px; border-radius: 999px;
+    font: 500 13px/16px var(--sans); color: var(--label); background: var(--surface); border: 0.5px solid var(--separator);
+    box-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.08); transition: transform 0.35s var(--spring);
+  }
+  .btn.primary { color: var(--ai-ink); background: var(--ai); border-color: transparent; }
+  .btn:active { transform: scale(0.97); }
+  .more { display: inline-flex; align-items: center; min-height: 28px; margin-top: 20px; font: 500 13px/16px var(--sans); color: var(--ai); border-radius: 6px; }
+  .more:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  /* 产出：小数字 + 一条月度柱，不做大数字墙；数字 title1 22（TYPE-02），等宽数字 */
+  .output { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; margin-top: 24px; padding: 20px; border-radius: 14px; background: var(--surface); box-shadow: var(--win-shadow); }
+  .chart { display: grid; grid-template-rows: auto 1fr auto; gap: 12px; min-width: 0; }
+  .chart-head { display: flex; justify-content: space-between; gap: 12px; font: 600 13px/16px var(--sans); }
+  .bars { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); align-items: end; gap: 4px; height: 132px; padding-bottom: 1px; border-bottom: 0.5px solid var(--separator); list-style: none; }
+  .bars li { position: relative; height: 100%; display: flex; align-items: flex-end; }
+  .bars li span { display: block; width: 100%; height: max(2px, calc(var(--v) / 366 * 100%)); border-radius: 3px 3px 1px 1px; background: rgba(var(--ink-rgb), 0.22); transform-origin: bottom; }
+  .bars li.peak span { background: var(--ai); }
+  .bars li.part span { background: repeating-linear-gradient(-45deg, rgba(var(--ink-rgb), 0.28) 0 2px, transparent 2px 4px); }
+  .bars li.peak b { position: absolute; bottom: calc(100% - 2px); left: 50%; transform: translate(-50%, -4px); font: 600 11px/14px var(--sans); color: var(--ai); font-variant-numeric: tabular-nums; }
+  .bars li.peak { align-items: flex-end; }
+  .js .bars span { transform: scaleY(0.02); transition: transform 0.6s var(--spring); transition-delay: calc(var(--i) * 30ms); }
+  .js .in .bars span { transform: none; }
+  @media (prefers-reduced-motion: reduce) { .js .bars span { transform: none; transition: none; } }
+  .axis { display: flex; justify-content: space-between; font: 400 11px/14px var(--sans); color: var(--secondary); font-variant-numeric: tabular-nums; }
+  .figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; overflow: hidden; border-radius: 10px; background: var(--separator); align-self: start; }
+  .figs > div { display: grid; gap: 4px; align-content: start; padding: 14px; background: var(--surface); }
+  .figs dt { order: 2; font: 400 12px/16px var(--sans); color: var(--secondary); text-wrap: pretty; }
+  .figs dd { order: 1; font: 600 22px/26px var(--sans); color: var(--label); font-variant-numeric: tabular-nums; }
+  .figs dd small { margin-left: 2px; font: 500 13px/16px var(--sans); color: var(--secondary); }
+
+  /* 工作流：四步，一步一张，每步链到对应的文章 */
+  .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 24px; list-style: none; counter-reset: step; }
+  .flow li { position: relative; display: grid; grid-template-rows: auto auto 1fr auto; gap: 6px; padding: 16px; border-radius: 12px; background: var(--surface); box-shadow: var(--win-shadow); counter-increment: step; }
+  .flow li::before { content: counter(step, decimal-leading-zero); font: 600 11px/14px var(--mono); color: var(--ai); }
+  .flow h3 { font: 600 15px/20px var(--sans); }
+  .flow p { font: 400 13px/20px var(--sans); color: var(--secondary); text-wrap: pretty; }
+  .flow a { justify-self: start; display: inline-flex; align-items: center; min-height: 28px; margin-top: 4px; font: 500 13px/16px var(--sans); color: var(--ai); border-radius: 6px; }
+  .flow a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .flow a::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+  /* 整张卡可点，焦点环画在卡上；不支持 :has 的浏览器保留链接自己的环 */
+  @supports selector(:has(*)) {
+    .flow li:has(a:focus-visible) { outline: 3.5px solid var(--focus); outline-offset: -0.5px; }
+    .flow a:focus-visible { outline: none; }
+  }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 56px !important; padding-top: 16px; border-top: 0.5px solid var(--separator); }
+  .foot a { display: inline-flex; align-items: center; min-height: 28px; color: var(--ai); border-radius: 6px; }
+
+  /* 进入视口时淡入上移 8px；减少动态效果时只留淡入，不是把时长设成 0（FB-30）；时长不超过 0.5 s，不挡操作（FB-28、FB-29） */
+  .js .reveal { opacity: 0; transform: translateY(8px); transition: opacity 0.35s var(--ease), transform 0.5s var(--spring); }
+  .js .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .js .reveal { transform: none; transition: opacity 0.35s linear; } }
+
+  /* 触控：布局不变，只把点按区放到 44（PTR-18、HIG 触控目标） */
+  @media (pointer: coarse) {
+    .tb { width: 44px; height: 44px; }
+    .scroll-cue, .btn, .more, .flow a, .foot a { min-height: 44px; }
+    nav a { padding-block: 11px; }
+    .app h3 a { min-height: 44px; }
+    .hint { position: relative; }
+    .hint::after { content: ""; position: absolute; inset: -9px -4px; }
+  }
+
+  @media (max-width: 900px) {
+    .apps { grid-template-columns: 1fr; gap: 40px; }
+    .output { grid-template-columns: 1fr; }
+    .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  /* 矮屏手机（如 375×667）放不下英文标语，留中文定位那句 */
+  @media (max-width: 640px) and (max-height: 720px) { .sign .tag { display: none; } }
+  @media (max-width: 640px) {
+    .dock { flex-direction: column; align-items: stretch; gap: 16px; }
+    .scroll-cue { align-self: flex-start; }
+    .sign { gap: 8px; }
+    .pitch { font-size: 14px; line-height: 21px; }
+    .content > section { padding-top: 56px; }
+    .output { padding: 16px; }
+    .flow { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<div id="meteor-links"></div>
+<h1 class="sr">Pairwise</h1>
+<header class="hero" id="hero">
+<div class="dock">
+<div class="sign">
+  <b>Joy</b>
+  <span class="tag" id="tag">designing &amp; building interfaces for the AI era</span>
+  <p class="pitch">AI Agent 界面工程师：做 AI 产品的界面，也用 AI agent 把产品做出来。有做出来的作品，也有可以照着用的方法。</p>
+  <div class="suggest" id="suggest">
+    <nav aria-label="站点导航" id="nav">
+      <a href="/" aria-current="page">首页</a>
+      <a href="/work/">作品</a>
+      <a href="/blog/" data-meteor="blog">文章</a>
+      <a href="/notes/" data-meteor="notes">笔记</a>
+      <a href="/resume/" data-meteor="resume">简历</a>
+    </nav>
+    <span class="hint" id="hint"><span><span class="tap">tap to </span>accept</span><kbd>Tab</kbd></span>
+  </div>
+</div>
+<a class="scroll-cue" href="#showcase">作品、产出和做法<svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v8M2.5 6.5 6 10l3.5-3.5"/></svg></a>
+</div>
+</header>
+
+<main class="content" id="showcase">
+  <!-- 作品：文案取自 /work/ 页和 commander/intake 的 showcase-marketdeck.md、showcase-pairdown.md -->
+  <section aria-labelledby="h-apps">
+    <span class="eyebrow">作品</span>
+    <h2 id="h-apps">两个做出来的产品，AI 都在里面</h2>
+    <p class="lede">大部分实现由 AI agent 完成，规则、测试和验收由我来定。截图来自真实运行的界面。</p>
+    <div class="apps">
+      <article class="app reveal" aria-labelledby="t-md">
+        <a class="win" href="https://marketdeck.pairwise.site/" tabindex="-1" aria-hidden="true">
+          <span class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="win-title">MarketDeck</span></span>
+          <img src="/home/marketdeck-workspace.webp" width="1120" height="692" loading="lazy" decoding="async" alt="" />
+        </a>
+        <div class="app-body">
+          <span class="app-kind">行情工作台 · macOS · iOS（模拟器） · 网页 · 截图为演示数据</span>
+          <h3 id="t-md"><a href="https://marketdeck.pairwise.site/" data-meteor="market"><strong>MarketDeck</strong><span class="arr" aria-hidden="true">↗</span><span class="sr">，打开落地页</span></a></h3>
+          <p>按你自己的规则选股、自动跟踪进出的行情工作台。Rust 算价位，AI 写解读和策略；只读，不下单。</p>
+          <div class="ai-line"><span class="ai-tag">AI</span><p>一句话让 AI 用现成的 14 种条件写选股策略；操作建议的价位由规则算出，AI 只能在里面挑结论。开发上 agent 负责 TDD 实现，人负责方向与验收：约 25 天、205 个提交、426 个 Rust 测试。</p></div>
+        </div>
+      </article>
+      <article class="app reveal" aria-labelledby="t-pd">
+        <a class="win" href="https://markdown.pairwise.site/" tabindex="-1" aria-hidden="true">
+          <span class="win-bar"><span class="lights"><i></i><i></i><i></i></span><span class="win-title">Field Notes.md</span></span>
+          <img src="/home/pairdown-rich.webp" width="1120" height="817" loading="lazy" decoding="async" alt="" />
+        </a>
+        <div class="app-body">
+          <span class="app-kind">Markdown 编辑器 · 网页 / macOS 预览版 · 开源</span>
+          <h3 id="t-pd"><a href="https://markdown.pairwise.site/lp/" data-meteor="markdown"><strong>Pairdown</strong><span class="arr" aria-hidden="true">↗</span><span class="sr">，产品介绍</span></a></h3>
+          <p>网页和 macOS 都能用的所见即所得 Markdown 编辑器：表格、公式、流程图直接编辑，文件始终是普通的 .md。</p>
+          <div class="ai-line"><span class="ai-tag">AI</span><p>66 个非合并提交里 45 个带 Claude 共著标记；一次 Web 部署跑过 680 项应用测试；30 万字符长文的单键耗时中位数从 115 ms 降到 44 ms。</p></div>
+          <div class="acts">
+            <a class="btn primary" href="https://markdown.pairwise.site/">在线体验</a>
+            <a class="btn" href="https://github.com/Joy-jinyu/md">GitHub 源码</a>
+          </div>
+        </div>
+      </article>
+    </div>
+    <a class="more" href="/work/">全部作品，以及每项的证据 →</a>
+  </section>
+
+  <!-- 产出：数字取自 commander/intake/output-stats.md（截至 2026-12-03）和 /work/ 页 -->
+  <section aria-labelledby="h-output">
+    <span class="eyebrow">产出</span>
+    <h2 id="h-output">AI 时代的产出</h2>
+    <p class="lede">2025 年 10 月以来每月的提交数。口径：按本人邮箱匹配作者，跨仓库未去重。</p>
+    <div class="output reveal">
+      <figure class="chart">
+        <figcaption class="chart-head"><span>每月提交</span><span class="src">2025-10 至 2026-12-03</span></figcaption>
+        <ol class="bars" aria-label="每月提交数">
+          <li style="--v:2;--i:0"><span></span><b class="sr">2025 年 10 月 2 个</b></li>
+          <li style="--v:22;--i:1"><span></span><b class="sr">11 月 22 个</b></li>
+          <li style="--v:10;--i:2"><span></span><b class="sr">12 月 10 个</b></li>
+          <li style="--v:13;--i:3"><span></span><b class="sr">2026 年 1 月 13 个</b></li>
+          <li style="--v:18;--i:4"><span></span><b class="sr">2 月 18 个</b></li>
+          <li style="--v:58;--i:5"><span></span><b class="sr">3 月 58 个</b></li>
+          <li style="--v:29;--i:6"><span></span><b class="sr">4 月 29 个</b></li>
+          <li style="--v:20;--i:7"><span></span><b class="sr">5 月 20 个</b></li>
+          <li style="--v:24;--i:8"><span></span><b class="sr">6 月 24 个</b></li>
+          <li style="--v:45;--i:9"><span></span><b class="sr">7 月 45 个</b></li>
+          <li style="--v:26;--i:10"><span></span><b class="sr">8 月 26 个</b></li>
+          <li style="--v:38;--i:11"><span></span><b class="sr">9 月 38 个</b></li>
+          <li style="--v:32;--i:12"><span></span><b class="sr">10 月 32 个</b></li>
+          <li class="peak" style="--v:366;--i:13"><span></span><b aria-hidden="true">366</b><b class="sr">11 月 366 个</b></li>
+          <li class="part" style="--v:39;--i:14"><span></span><b class="sr">12 月截至 3 日 39 个</b></li>
+        </ol>
+        <div class="axis" aria-hidden="true"><span>2025-10</span><span>2026-12</span></div>
+      </figure>
+      <dl class="figs">
+        <div><dt>个提交，本机 11 个仓库，跨仓库未去重</dt><dd>742</dd></div>
+        <div><dt>个 GitHub 公开仓库，含 fork</dt><dd>12</dd></div>
+        <div><dt>个 PR 被上游项目合并</dt><dd>6</dd></div>
+        <div><dt>Pairdown 的非合并提交带 Claude 共著标记（45 / 66）</dt><dd>68<small>%</small></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 工作流：步骤名取自 /work/ 页「AI agent 工作流」，每步链到已发布的文章 -->
+  <section aria-labelledby="h-flow">
+    <span class="eyebrow">做法</span>
+    <h2 id="h-flow">怎么用 AI 做产品</h2>
+    <p class="lede">四步走成一个圈：验收里发现的问题，写回第一步的规则。</p>
+    <ol class="flow">
+      <li class="reveal"><h3>把要求写成规则</h3><p>审美和交互要求写成 AI 能照做、能检查的约束。</p><a href="/blog/ai-constraints/">把审美写成约束</a></li>
+      <li class="reveal"><h3>规则带出处</h3><p>macOS 系列 192 条规则，每条注明来自 HIG 原文还是系统实测。</p><a href="/blog/macos-hig/">像不像 Mac，拆成四类问题来查</a></li>
+      <li class="reveal"><h3>先计划，再让 agent 实现</h3><p>MarketDeck 先写了 16 份按日期的实施计划，agent 按 TDD 实现，提交前有脚本拦住交易接口和凭证。</p><a href="/work/#products">看两个产品的开发记录</a></li>
+      <li class="reveal"><h3>真浏览器验收</h3><p>实测 AI 写出的界面差在哪，给出验收方法，再把发现写回规则。</p><a href="/blog/ai-ui-taste/">AI 写得出界面，写不出分寸</a></li>
+    </ol>
+  </section>
+
+  <footer class="foot src">
+    <span>数字截至 2026-12-03，来自本地仓库与 GitHub 统计；每项的证据链接在作品页。</span>
+    <a href="/work/">去作品页核对</a>
+  </footer>
+</main>
+
+<div class="toolbar" role="toolbar" aria-label="页面工具">
+<button class="tb theme" id="theme" type="button" aria-label="切换明暗"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg></button>
+<a class="tb gh" href="https://github.com/Joy-jinyu" aria-label="GitHub" rel="me"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+</div>
+<div class="cursor you" id="you"><svg viewBox="0 0 17 17"><path d="M2 1.6 15 7.8 8.9 9.4 6.6 15.4z" fill="#f4f4ef" stroke="#0b0c0e" stroke-width="1.1" stroke-linejoin="round"/></svg><b>Joy</b></div>
+<div class="cursor ai" id="ai"><svg viewBox="0 0 17 17"><path d="M2 1.6 15 7.8 8.9 9.4 6.6 15.4z" fill="#3ee6d2" stroke="#00231f" stroke-width="1.1" stroke-linejoin="round"/></svg><b>AI</b></div>
+<script>
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d')
+  const youEl = document.getElementById('you'), aiEl = document.getElementById('ai')
+  const suggest = document.getElementById('suggest'), nav = document.getElementById('nav'), hint = document.getElementById('hint')
+  const links = [...nav.querySelectorAll('a')]
+  const motionPreference = matchMedia('(prefers-reduced-motion: reduce)')
+  const reduce = motionPreference.matches
+  const fine = matchMedia('(pointer: fine)').matches
+  let W, H, dpr, P = [], step, t0, wordBox = { x: 0, y: 0, w: 0, h: 0 }
+  // 画布颜色，和 CSS 的 :root / [data-theme="light"] 对应；浅色下粒子用深墨色、高不透明度，否则在米白底上发灰
+  const PAL = {
+    dark: { bg: '#050608', dot: '238,240,243', dotA: 0.9, ai: '62,230,210', you: '244,244,239', glow: '215,235,240', cool: '120,200,255',
+      lilac: '185,158,255', aqua: '116,225,219',
+    },
+    light: { bg: '#f6f6f3', dot: '13,14,17', dotA: 0.88, ai: '10,156,144', you: '13,14,17', glow: '255,255,255', cool: '20,110,150',
+      lilac: '99,63,155', aqua: '20,116,111',
+    },
+  }
+  const pal = () => PAL[document.documentElement.dataset.theme === 'light' ? 'light' : 'dark']
+
+  /*
+   * 相机：字在 z=0 的竖直平面上（z 朝屏幕里为正），镜头绕字中心极慢地小幅环绕，鼠标带一点视差。
+   * 平时粒子留在字标平面上，散开时沿深度轴翻卷；光标仍反投影到字标平面
+   */
+  const camS = { yaw: 0, pitch: 0, F: 650, ox: 0, oy: 0, m: null }
+  function updateCam(t, dt) {
+    const k = reduce ? 0 : t
+    let ty = Math.sin(k * 0.00011) * 0.42, tp = -0.18 + Math.sin(k * 0.00007) * 0.16
+    if (you.live && !reduce) { ty += (you.x / W - 0.5) * 0.08; tp += (you.y / H - 0.5) * 0.06 }
+    const e = reduce || !camS.m ? 1 : 1 - Math.pow(0.04, dt)
+    camS.yaw += (ty - camS.yaw) * e; camS.pitch += (tp - camS.pitch) * e
+    const cy = Math.cos(camS.yaw), sy = Math.sin(camS.yaw), cp = Math.cos(camS.pitch), sp = Math.sin(camS.pitch)
+    camS.m = [cy, 0, sy, sp * sy, cp, -sp * cy, -cp * sy, sp, cp * cy]
+    camS.ox = wordBox.x + wordBox.w / 2; camS.oy = wordBox.y + wordBox.h / 2
+  }
+  function toS(x, y, z = 0) {
+    const m = camS.m, X = x - camS.ox, Y = y - camS.oy
+    const cx = m[0] * X + m[1] * Y + m[2] * z, cyy = m[3] * X + m[4] * Y + m[5] * z, cz = m[6] * X + m[7] * Y + m[8] * z
+    const s = camS.F / Math.max(80, camS.F + cz)
+    return { x: camS.ox + cx * s, y: camS.oy + cyy * s, s, z: cz }
+  }
+  function toP(sx, sy) {
+    const m = camS.m, a = sx - camS.ox, b = sy - camS.oy, F = camS.F
+    const A1 = a * m[6] - F * m[0], B1 = a * m[7] - F * m[1], A2 = b * m[6] - F * m[3], B2 = b * m[7] - F * m[4], det = A1 * B2 - A2 * B1
+    if (Math.abs(det) < 1e-6) return null
+    const u = (-a * F * B2 + b * F * B1) / det, v = (-b * F * A1 + a * F * A2) / det
+    // 超宽屏上屏幕点可能在地平线之外，反投影会落到相机背后，这时这个点不参与交互
+    if (camS.F + m[6] * u + m[7] * v <= 0) return null
+    return { x: camS.ox + u, y: camS.oy + v }
+  }
+
+  // 三点布光（主光左上、冷色补光右侧、背光在字后），以字中心为原点；粒子按到各光源的距离取亮度
+  function lights(C0) {
+    const w = wordBox.w, h = wordBox.h
+    return [
+      { x: -w * 0.45, y: -h * 1.0, z: -300, r: w * 0.5, c: C0.glow, glow: 0.12, gr: 0.4 },
+      { x: w * 0.6, y: -h * 0.2, z: -380, r: w * 0.45, c: C0.cool, glow: 0.05, gr: 0.3 },
+      { x: 0, y: -h * 0.4, z: 320, r: w * 0.35, c: C0.glow, glow: 0.12, gr: 0.45 },
+    ]
+  }
+  function lit(p, LT) {
+    let sum = 0
+    const X = p.x - camS.ox, Y = p.y - camS.oy
+    for (const L of LT) sum += 1 / (1 + ((X - L.x) ** 2 + (Y - L.y) ** 2 + (p.z - L.z) ** 2 * 0.35) / (L.r * L.r))
+    // 1.05 / 0.5 来自实测：三盏灯在字上的叠加值落在 1.10~1.55，映射到 0~1 才有明暗，直接截断会全部饱和成一样亮
+    return Math.max(0, Math.min(1, (sum - 1.05) / 0.5))
+  }
+  function drawLightGlow(LT, C0) {
+    const light = C0 === PAL.light
+    // 深色下光晕用加色混合才像在发光；浅色下用白色高光，再压一圈极淡的暗角托出层次
+    ctx.globalCompositeOperation = light ? 'source-over' : 'lighter'
+    for (const L of LT) {
+      const c = toS(camS.ox + L.x, camS.oy + L.y, L.z), r = wordBox.w * L.gr * c.s
+      const g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, r)
+      g.addColorStop(0, `rgba(${L.c},${light ? L.glow * 1.7 : L.glow})`); g.addColorStop(1, `rgba(${L.c},0)`)
+      ctx.fillStyle = g; ctx.fillRect(c.x - r, c.y - r, r * 2, r * 2)
+    }
+    ctx.globalCompositeOperation = 'source-over'
+    if (light) {
+      const v = ctx.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.3, W / 2, H * 0.45, Math.max(W, H) * 0.75)
+      v.addColorStop(0, 'rgba(13,14,17,0)'); v.addColorStop(1, 'rgba(13,14,17,0.05)')
+      ctx.fillStyle = v; ctx.fillRect(0, 0, W, H)
+    }
+  }
+
+  // 雾带和远处微星按视口与主题缓存，只逐帧绘制前方的动效。
+  const galaxyLayers = new Map()
+  function makeGalaxy(C0) {
+    const light = C0 === PAL.light
+    const layer = document.createElement('canvas')
+    const w = layer.width = Math.max(1, Math.ceil(W / 2))
+    const h = layer.height = Math.max(1, Math.ceil(H / 2))
+    const g = layer.getContext('2d')
+    const span = Math.min(w, h)
+    const axis = x => h * (0.74 - x * 0.54 + Math.sin(x * 6.2 - 0.7) * 0.085)
+    let seed = 67291
+    const random = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+      return seed / 4294967296
+    }
+    const nebula = [C0.ai, C0.aqua]
+
+    function mist(x, y, rx, ry, angle, color, alpha) {
+      g.save()
+      g.translate(x, y)
+      g.rotate(angle)
+      g.scale(rx, ry)
+      const fill = g.createRadialGradient(0, 0, 0, 0, 0, 1)
+      fill.addColorStop(0, `rgba(${color},${alpha})`)
+      fill.addColorStop(0.46, `rgba(${color},${alpha * 0.43})`)
+      fill.addColorStop(1, `rgba(${color},0)`)
+      g.fillStyle = fill
+      g.fillRect(-1, -1, 2, 2)
+      g.restore()
+    }
+
+    mist(w * 0.23, h * 0.31, w * 0.66, h * 0.66, -0.24, C0.ai, light ? 0.45 : 0.39)
+    mist(w * 0.76, h * 0.62, w * 0.61, h * 0.6, -0.31, C0.aqua, light ? 0.32 : 0.27)
+    mist(w * 0.81, h * 0.16, w * 0.55, h * 0.48, -0.4, C0.ai, light ? 0.33 : 0.27)
+
+    const angle = Math.atan2(-h * 0.54, w)
+    for (let i = 0; i < 55; i++) {
+      const u = i / 54 * 1.34 - 0.17
+      const cross = (random() + random() - 1) * span * 0.5
+      const rx = span * (0.12 + random() * 0.4)
+      const ry = span * (0.04 + random() * 0.18)
+      const color = nebula[Math.floor(random() * nebula.length)]
+      mist(u * w, axis(u) + cross, rx, ry, angle + (random() - 0.5) * 0.7, color,
+        (light ? 0.17 : 0.23) * (0.4 + random() * 0.6))
+    }
+
+    // 在雾带内积一层不闪烁的微光，密度从中轴向两边逐渐消退。
+    const ink = [C0.cool, C0.lilac, C0.aqua, C0.ai, C0.dot]
+    const count = Math.max(780, Math.min(3000, Math.round(w * h / 135)))
+    for (let i = 0; i < count; i++) {
+      const u = random()
+      const cross = random() + random() + random() - 1.5
+      const x = u * w, y = axis(u) + cross * span * 0.27
+      const size = 0.24 + random() ** 3 * 0.78
+      const alpha = (light ? 0.27 : 0.34) * (0.75 - Math.min(0.67, Math.abs(cross) * 0.51))
+      g.fillStyle = particleColor(ink[i % ink.length], alpha)
+      g.fillRect(x, y, size, size)
+    }
+    return layer
+  }
+
+  function drawGalaxy(C0) {
+    if (!galaxyLayers.has(C0)) galaxyLayers.set(C0, makeGalaxy(C0))
+    ctx.drawImage(galaxyLayers.get(C0), 0, 0, W, H)
+  }
+
+  /*
+   * 空间：字前后不同深度的浮尘，加上离镜头最近的一层虚化光斑（前景虚焦），镜头一动就有纵深。
+   * 都是低对比度的装饰，不能比字显眼
+   */
+  let dust = [], bokeh = []
+  function initSpace() {
+    dust = Array.from({ length: 150 }, () => ({ x: (Math.random() - 0.5) * W * 2.2, y: (Math.random() - 0.5) * H * 1.6, z: -450 + Math.random() * 1900, ph: Math.random() * 6.28 }))
+    bokeh = Array.from({ length: 14 }, () => ({ x: (Math.random() - 0.5) * W * 1.4, y: (Math.random() - 0.5) * H * 1.2, z: -420 - Math.random() * 120, r: 10 + Math.random() * 26, ph: Math.random() * 6.28 }))
+  }
+  // 远处星光留在字标后面。每颗星有独立的亮度和呼吸周期。
+  const stars = Array.from({ length: 104 }, (_, i) => ({
+    x: Math.random(),
+    y: Math.random(),
+    phase: Math.random() * Math.PI * 2,
+    period: 3.6 + Math.random() * 4.4,
+    size: 0.45 + Math.random() * 0.65,
+    flare: i % 9 === 0,
+    reticle: i % 27 === 0,
+    tint: i % 4,
+  }))
+
+  function drawStars(t, C0) {
+    const light = C0 === PAL.light
+    const count = Math.min(stars.length, 2 * Math.max(24, Math.round(W * H / 24000)))
+    for (let i = 0; i < count; i++) {
+      const star = stars[i]
+      const x = 12 + star.x * (W - 24), y = 12 + star.y * (H - 24)
+      const phase = star.phase + (reduce ? 0 : t * Math.PI * 2 / (star.period * 1000))
+      const pulse = ((1 + Math.sin(phase)) / 2) ** 2
+      const alpha = light ? 0.12 + pulse * 0.26 : 0.19 + pulse * 0.46
+      const color = star.tint === 0 ? C0.ai : star.flare || star.tint === 1 ? C0.cool : C0.dot
+
+      if (star.flare) {
+        const reach = 2.5 + pulse * 2.5
+        ctx.strokeStyle = `rgba(${color},${alpha * 0.58})`
+        ctx.lineWidth = 0.7
+        ctx.beginPath()
+        ctx.moveTo(x - reach, y); ctx.lineTo(x - 1.4, y)
+        ctx.moveTo(x + 1.4, y); ctx.lineTo(x + reach, y)
+        ctx.moveTo(x, y - reach); ctx.lineTo(x, y - 1.4)
+        ctx.moveTo(x, y + 1.4); ctx.lineTo(x, y + reach)
+        ctx.stroke()
+
+        if (star.reticle) {
+          const ring = reach + 2.6, angle = star.phase
+          ctx.strokeStyle = `rgba(${color},${alpha * 0.3})`
+          ctx.beginPath(); ctx.arc(x, y, ring, angle, angle + Math.PI * 0.4); ctx.stroke()
+          ctx.beginPath(); ctx.arc(x, y, ring, angle + Math.PI, angle + Math.PI * 1.4); ctx.stroke()
+        }
+      }
+
+      ctx.fillStyle = `rgba(${color},${alpha})`
+      ctx.beginPath()
+      ctx.arc(x, y, star.size + pulse * 0.25, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  }
+
+  function drawSpace(t, C0, front) {
+    const light = C0 === PAL.light, k = reduce ? 0 : t / 1000
+    for (const d of dust) {
+      if ((d.z < 0) !== front) continue
+      const p = toS(camS.ox + d.x + Math.sin(k * 0.1 + d.ph) * 20, camS.oy + d.y + Math.cos(k * 0.08 + d.ph) * 14, d.z)
+      if (p.z < -camS.F + 100) continue
+      const s = 1.4 * p.s, a = (d.z < 0 ? 0.2 : 0.3) * Math.min(1, p.s) * (0.6 + 0.4 * Math.sin(k + d.ph)) * (light ? 1.4 : 1)
+      ctx.fillStyle = `rgba(${C0.dot},${a})`; ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s)
+    }
+    if (!front) return
+    for (const b of bokeh) {
+      const p = toS(camS.ox + b.x + Math.sin(k * 0.07 + b.ph) * 30, camS.oy + b.y + Math.cos(k * 0.05 + b.ph) * 20, b.z)
+      if (p.z < -camS.F + 100) continue
+      const r = b.r * p.s, a = (light ? 0.05 : 0.045) * (0.7 + 0.3 * Math.sin(k * 0.4 + b.ph))
+      const g = ctx.createRadialGradient(p.x, p.y, r * 0.2, p.x, p.y, r)
+      g.addColorStop(0, `rgba(${b.ph > 4.5 ? C0.ai : C0.dot},${a})`); g.addColorStop(1, `rgba(${C0.dot},0)`)
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 6.283); ctx.fill()
+    }
+  }
+
+  /* ---------- 粒子：「Pairwise」由 token 组成 ---------- */
+  function sample() {
+    dpr = Math.min(2, devicePixelRatio || 1)
+    W = innerWidth; H = innerHeight
+    galaxyLayers.clear()
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    const size = Math.min(W * (W < 640 ? 0.235 : 0.17), H * 0.34, 260)
+    // 字标默认在视口 0.4~0.44 处；底栏（署名 + 作品卡）高起来时往上让，但不顶到主题按钮
+    const dockTop = document.querySelector('.dock').getBoundingClientRect().top + scrollY
+    const cy = Math.max(64 + size * 0.45, Math.min(H * (W < 640 ? 0.4 : 0.44), dockTop - size * 0.45 - 20))
+    const off = document.createElement('canvas'), o = off.getContext('2d')
+    off.width = W; off.height = H
+    o.font = `620 ${size}px Geist`; o.letterSpacing = `${-size * 0.055}px`
+    o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillStyle = '#fff'
+    o.fillText('Pairwise', W / 2, cy)
+    const tw = o.measureText('Pairwise').width
+    wordBox = { x: W / 2 - tw / 2, y: cy - size * 0.4, w: tw, h: size * 0.8 }
+    const data = o.getImageData(0, 0, W, H).data
+    step = Math.max(2, Math.round(size / 58))
+    const pts = []
+    for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
+      const ink = data[(y * W + x) * 4 + 3] / 255
+      if (ink > 0.28) pts.push([x + (Math.random() - 0.5) * step * 0.82, y + (Math.random() - 0.5) * step * 0.82, ink])
+    }
+    P = pts.map(([hx, hy, ink]) => {
+      const grain = Math.random(), tint = Math.random()
+      const across = (hx - wordBox.x) / wordBox.w
+      const tone = tint < 0.47 ? 0 : tint < 0.75 ? 1 : across < 0.46 ? 2 : 3
+      return {
+        hx, hy, x: -Math.random() * W * 0.4, y: hy + (Math.random() - 0.5) * 80, z: 0, vx: 0, vy: 0, cloud: 0,
+        r: grain > 0.94 ? 1.6 : 0.48 + grain * 0.91, ink: (0.65 + 0.35 * ink) * (0.8 + grain * 0.2), tone,
+        ph: Math.random() * Math.PI * 2, delay: (hx / W) * 900 + Math.random() * 500, nb: -1, q: -1, heat: 0, d: 0,
+      }
+    })
+    // 每个粒子记一个最近邻，查询点经过时把这些成对关系画出来
+    const cell = step * 3, grid = new Map(), key = (x, y) => `${Math.floor(x / cell)},${Math.floor(y / cell)}`
+    P.forEach((p, i) => { const k = key(p.hx, p.hy); (grid.get(k) || grid.set(k, []).get(k)).push(i) })
+    P.forEach((p, i) => {
+      const cx = Math.floor(p.hx / cell), cy2 = Math.floor(p.hy / cell); let best = 1e9
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const j of grid.get(`${cx + dx},${cy2 + dy}`) || []) {
+        if (j === i) continue
+        const d = (P[j].hx - p.hx) ** 2 + (P[j].hy - p.hy) ** 2
+        if (d < best && d > step * step * 2) { best = d; p.nb = j }
+      }
+    })
+    t0 = performance.now()
+    if (reduce) P.forEach((p) => { p.x = p.hx; p.y = p.hy })
+    initSpace()
+  }
+  /* ---------- 光标 ---------- */
+  const you = { x: -100, y: -100, live: false, last: -1e9 }
+  const ai = { x: innerWidth * 0.5, y: innerHeight + 60, vx: 0, vy: 0, tx: 0, ty: 0, show: true, a: 1 }
+
+  addEventListener('pointermove', (e) => {
+    const now = performance.now()
+    you.x = e.clientX; you.y = e.clientY; you.last = now
+    // 自己画的光标只在首屏；成果区和工具栏用系统光标（链接小手、文字 I 形，PTR-03）
+    const inHero = heroVisible && !e.target.closest('.content, .toolbar')
+    if (e.pointerType === 'mouse') { you.live = inHero; youEl.classList.toggle('on', inHero); document.documentElement.classList.add('own-cursor') }
+    youEl.style.transform = `translate3d(${you.x - 2}px, ${you.y - 2}px, 0)`
+    youEl.classList.toggle('link', !!e.target.closest('a, .hint, button'))
+  })
+  addEventListener('pointerdown', (e) => {
+    youEl.classList.add('press')
+    if (e.pointerType !== 'mouse') { you.x = e.clientX; you.y = e.clientY; you.last = performance.now() }
+    // 点空白处让字标散成粒子云，再从左到右聚回字形
+    if (!e.target.closest('a, .hint, button, .content, .toolbar') && heroVisible && !reduce) burst(e.clientX, e.clientY)
+  })
+  const smoothstep = (n) => {
+    const x = Math.max(0, Math.min(1, n))
+    return x * x * (3 - 2 * x)
+  }
+
+  function burst(sx, sy) {
+    const c = camS.m && toP(sx, sy)
+    if (!c || !P.length) return
+    const now = performance.now()
+    const radius = Math.min(wordBox.w * 0.48, W * 0.30, H * 0.29, 290)
+    const centerX = camS.ox + Math.max(-radius, Math.min(radius, c.x - camS.ox)) * 0.18
+    const centerY = camS.oy + Math.max(-radius, Math.min(radius, c.y - camS.oy)) * 0.13
+
+    for (const p of P) {
+      const band = Math.random() < 0.37
+      const latitude = Math.random() * 2 - 1
+      const spread = Math.random()
+      const shell = band ? radius * (0.99 + spread * 0.24) : radius * (0.38 + 0.62 * Math.cbrt(spread))
+      p.flight = {
+        x: p.x, y: p.y, z: p.z,
+        centerX, centerY,
+        around: band ? shell : Math.sqrt(1 - latitude * latitude) * shell,
+        height: band ? latitude * radius * 0.19 : latitude * shell,
+        tilt: band ? (p.ph < Math.PI ? -0.43 : 0.55) : 0.18,
+        angle: Math.random() * Math.PI * 2,
+        start: now + Math.min(240, Math.hypot(p.hx - c.x, p.hy - c.y) * 0.34),
+        returnAt: 1160 + ((p.hx - wordBox.x) / wordBox.w) * 540 + Math.random() * 110,
+      }
+      p.vx = p.vy = 0
+      p.q = -1
+      p.heat = 0
+    }
+  }
+
+  function moveThroughCloud(p, t) {
+    const f = p.flight, age = t - f.start
+    if (age < 0) return
+    const rise = smoothstep(age / 640)
+    const settle = smoothstep((age - f.returnAt) / 620)
+    const angle = f.angle + age * 0.0012 + Math.sin(age * 0.0023 + p.ph) * 0.32
+    const across = Math.cos(angle) * f.around, forward = Math.sin(angle) * f.around
+    const roll = forward * f.tilt
+    const x = f.centerX + across * 1.15
+    const y = f.centerY + f.height + roll + Math.sin(angle * 2 + p.ph) * f.around * 0.11
+    const z = forward * 0.77 - f.height * f.tilt
+    const fromX = f.x + (x - f.x) * rise
+    const fromY = f.y + (y - f.y) * rise
+    p.x = fromX + (p.hx - fromX) * settle
+    p.y = fromY + (p.hy - fromY) * settle
+    p.z = (f.z + (z - f.z) * rise) * (1 - settle)
+    p.cloud = rise * (1 - settle)
+    if (settle === 1) p.flight = null
+  }
+  addEventListener('pointerup', () => youEl.classList.remove('press'))
+  document.documentElement.addEventListener('pointerleave', () => { you.live = false; youEl.classList.remove('on') })
+
+  /* ---------- 入口：AI 的补全一打开就挂着，接受后才是链接 ---------- */
+  let accepted = reduce
+  if (reduce) suggest.classList.add('done')
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+  function accept(go) {
+    if (accepted) return
+    accepted = true
+    const t1 = performance.now(), dur = reduce ? 1 : 520
+    const tick = (t) => {
+      const k = Math.min(1, (t - t1) / dur)
+      links.forEach((a, i) => a.style.setProperty('--p', Math.max(0, Math.min(1, k * (1 + 0.3 * (links.length - 1)) - i * 0.3)) * 100 + '%'))
+      if (k < 1) return requestAnimationFrame(tick)
+      suggest.classList.add('done')
+      if (go) location.href = go
+    }
+    requestAnimationFrame(tick)
+  }
+  // 焦点还没落到任何控件上时，第一下 Tab 接受补全并落到第一个不是当前页的入口（作品）；Shift+Tab 和已在别的控件上时照常移动焦点
+  addEventListener('keydown', (e) => {
+    const unfocused = !document.activeElement || document.activeElement === document.body
+    if (e.key === 'Tab' && !e.shiftKey && unfocused && !accepted && heroVisible) { e.preventDefault(); accept(); links.find((a) => !a.hasAttribute('aria-current')).focus() }
+  })
+  // 链接一直在 Tab 顺序里：键盘从别的路径走到任一链接，也算接受；鼠标点击会先触发 focus，要排除，交给 click 处理
+  links.forEach((a) => a.addEventListener('focus', () => { if (a.matches(':focus-visible')) accept() }))
+  hint.addEventListener('click', () => accept())
+  links.forEach((a) => a.addEventListener('click', (e) => { if (!accepted) { e.preventDefault(); accept(a.href) } }))
+
+  /* ---------- 明暗切换：新主题从点击处圆形扩散铺满全屏（同 resume/index.html） ---------- */
+  const themeBtn = document.getElementById('theme')
+  function applyTheme(next) {
+    document.documentElement.dataset.theme = next
+    syncChrome()
+    try { localStorage.setItem('starlight-theme', next) } catch (e) {}
+    const u = new URL(location.href)
+    if (u.searchParams.has('theme')) { u.searchParams.delete('theme'); history.replaceState(history.state, '', u) }
+  }
+  // 地址栏颜色和按钮的读屏文案跟着当前主题走
+  function syncChrome() {
+    const light = document.documentElement.dataset.theme === 'light'
+    document.querySelector('meta[name="theme-color"]').content = light ? '#f6f6f3' : '#050608'
+    themeBtn.setAttribute('aria-label', light ? '切换到深色' : '切换到浅色')
+  }
+  syncChrome()
+  // 没手动选过主题时，系统外观在运行中切换要当场跟上（TYPE-20）
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', (e) => {
+    let stored = ''
+    try { stored = localStorage.getItem('starlight-theme') || '' } catch (err) {}
+    const q = new URLSearchParams(location.search).get('theme')
+    if (stored === 'light' || stored === 'dark' || q === 'light' || q === 'dark') return
+    document.documentElement.dataset.theme = e.matches ? 'light' : 'dark'
+    syncChrome()
+  })
+  themeBtn.addEventListener('click', (e) => {
+    const root = document.documentElement, next = root.dataset.theme === 'light' ? 'dark' : 'light'
+    if (!document.startViewTransition || reduce) return applyTheme(next)
+    const r = themeBtn.getBoundingClientRect()
+    const x = e.detail ? e.clientX : r.left + r.width / 2, y = e.detail ? e.clientY : r.top + r.height / 2
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+    root.classList.add('theme-reveal')
+    const t = document.startViewTransition(() => applyTheme(next))
+    t.ready.then(() => root.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: 500, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {})
+    t.finished.finally(() => root.classList.remove('theme-reveal'))
+  })
+
+  // 亮度量化成 21 档，避免每帧为每颗粒子拼接颜色字符串
+  const colorCache = new Map()
+  function particleColor(rgb, a) {
+    const key = rgb + Math.round(a * 20)
+    let c = colorCache.get(key)
+    if (!c) colorCache.set(key, (c = `rgba(${rgb},${Math.round(a * 20) / 20})`))
+    return c
+  }
+
+  // The lightweight fallback uses three bytes per point: x, y, and packed tint/brightness.
+  const meteorLinks = document.getElementById('meteor-links')
+  const meteorSources = [...document.querySelectorAll('[data-meteor]')]
+  const meteorIn = 1640, meteorGather = 540, meteorMorph = 680, meteorStay = 10000, meteorOut = 880
+  const meteorInterval = 5000
+  const clampUnit = (n) => Math.max(0, Math.min(1, n))
+  const smoothUnit = (n) => { const x = clampUnit(n); return x * x * (3 - 2 * x) }
+  const meteors = []
+  let meteorForms, meteorLoaded = false, meteorBag = [], previousMeteor, previousMeteorPosition
+  let nextMeteor = 0, meteorRenderer, meteorCanvas
+
+  function resetMeteors(next = 0) {
+    meteors.length = 0
+    meteorLinks.replaceChildren()
+    if (meteorCanvas) meteorCanvas.hidden = true
+    previousMeteorPosition = undefined
+    nextMeteor = next
+  }
+
+  function meteorBounds(x, y, w, h) {
+    return { x: x - w / 2 - 12, y: y - h / 2 - 10, width: w + 24, height: h + 44 }
+  }
+
+  function meteorLanding(w, h, blockers) {
+    const inset = w / 2 + 25
+    const slots = W < 600
+      ? [[0, .14], [1, .15], [0, .64], [1, .65]]
+      : [[.03, .15], [.46, .17], [.95, .16], [.06, .62], [.53, .64], [.93, .63], [.58, .78], [.92, .78]]
+    const candidates = slots
+      .map(([x, y]) => {
+        const jitteredX = inset + x * (W - 2 * inset) + (Math.random() - .5) * 12
+        return [Math.max(inset, Math.min(W - inset, jitteredX)), y * H + (Math.random() - .5) * 16]
+      })
+      .filter(([x, y]) => {
+        const { x: l, y: top, width, height } = meteorBounds(x, y, w, h)
+        const r = l + width, bottom = top + height
+        return l >= 10 && r <= W - 10 && top >= 10 && bottom <= H - 10 &&
+          blockers.every((b) => r + b.gap < b.x || l - b.gap > b.x + b.width || bottom + b.gap < b.y || top - b.gap > b.y + b.height) &&
+          (!previousMeteorPosition || Math.hypot(x - previousMeteorPosition[0], y - previousMeteorPosition[1]) > w * .72)
+      })
+    return candidates[Math.floor(Math.random() * candidates.length)]
+  }
+
+  function beginMeteor(t) {
+    if (!meteorBag.length) meteorBag = meteorSources.slice()
+    const available = meteorBag.filter((source) => !meteors.some((m) => m.source === source))
+    const fresh = available.filter((source) => source !== previousMeteor)
+    const choices = fresh.length ? fresh : available
+    if (!choices.length) return
+    const source = choices[Math.floor(Math.random() * choices.length)]
+    const form = meteorForms[source.dataset.meteor]
+    const { aspect } = form
+    const blockers = [{ x: wordBox.x, y: wordBox.y, width: wordBox.w, height: wordBox.h, gap: 22 },
+      ...[document.querySelector('.sign'), document.querySelector('.scroll-cue'), document.querySelector('.toolbar')].map((el) => {
+        const { x, y, width, height } = el.getBoundingClientRect()
+        return { x, y, width, height, gap: 20 }
+      }),
+      ...meteors.map((m) => ({ ...meteorBounds(m.x, m.y, m.w, m.h), gap: 7 }))]
+    const maxWidth = Math.min(164, Math.max(98, W * .13), H * .29)
+    let w, h, landing
+    for (const scale of [1, .82, .68]) {
+      w = maxWidth * scale
+      h = w / aspect
+      landing = meteorLanding(w, h, blockers)
+      if (landing) break
+    }
+    if (!landing) return
+    const [x, y] = landing
+    const direction = x < W / 2 ? 1 : -1
+    const startX = direction === 1 ? -w * .45 : W + w * .45
+    const startY = y - Math.min(y + 30, Math.abs(x - startX) * .47 + 54)
+    meteors.push({ source, form, x, y, w, h, direction, startX, startY, age: 0, last: t, surface: 0, orbit: 0, link: null })
+    previousMeteor = source
+    previousMeteorPosition = [x, y]
+    meteorBag.splice(meteorBag.indexOf(source), 1)
+  }
+
+  function drawFallbackMeteor(m, x, y, formed, fade, palette, color, arrival) {
+    const scale = .18 + formed * .82
+    const scatter = (1 - formed) * 23 + fade * 17
+    const tones = [palette.dot, palette.aqua, color]
+    const points = m.form.points
+    for (let i = 0; i < points.length; i += 3) {
+      if (((i * 29) % 137) / 137 > .22 + formed * .78) continue
+      const shade = points[i + 2]
+      const seed = ((i * 53) % 179) / 179 - .5
+      const px = x + (points[i] / 255 - .5) * m.w * scale + seed * scatter * 2
+      const py = y + (points[i + 1] / 255 - .5) * m.h * scale + seed * scatter * .92
+      const brightness = (shade & 63) / 63
+      const size = .9 + brightness * .78
+      ctx.fillStyle = particleColor(tones[shade >> 6], (1 - fade) * arrival * (.12 + brightness * .40))
+      ctx.fillRect(px - size / 2, py - size / 2, size, size)
+    }
+  }
+
+  function loadMeteorRenderer() {
+    const three = window.THREE ? Promise.resolve(window.THREE) : new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js'
+      script.onload = () => resolve(window.THREE)
+      script.onerror = reject
+      document.head.append(script)
+    })
+    Promise.all([three, import('./meteor-renderer.js')]).then(([T, { createMeteorRenderer }]) => {
+      if (!T || motionPreference.matches) return
+      const canvas = document.createElement('canvas')
+      canvas.className = 'meteor-canvas'
+      canvas.hidden = true
+      canvas.setAttribute('aria-hidden', 'true')
+      meteorRenderer = createMeteorRenderer(T, canvas)
+      meteorCanvas = canvas
+      meteorLinks.before(canvas)
+      canvas.addEventListener('webglcontextlost', () => {
+        meteorRenderer = undefined
+        canvas.hidden = true
+        for (const meteor of meteors) meteor.model = null
+      })
+    }).catch(() => {})
+  }
+
+  function drawMeteors(t, palette) {
+    if (motionPreference.matches || document.hidden) return
+    if (!meteorForms) {
+      if (!meteorLoaded) {
+        meteorLoaded = true
+        loadMeteorRenderer()
+        fetch('./meteor-forms.json?v=3').then((response) => {
+          if (!response.ok) throw new Error('Meteor point data is unavailable')
+          return response.json()
+        }).then((data) => {
+          meteorForms = Object.fromEntries(meteorSources.map(({ dataset: { meteor: id } }) => {
+            const { aspect, points } = data[id]
+            return [id, { aspect, points: Uint8Array.from(atob(points), (byte) => byte.charCodeAt(0)) }]
+          }))
+        }).catch(() => {})
+      }
+      return
+    }
+    if (meteorRenderer) {
+      meteorCanvas.hidden = !meteors.length
+      if (meteors.length) meteorRenderer.startFrame(W, H, dpr)
+    }
+    for (let i = meteors.length - 1; i >= 0; i--) {
+      if (drawMeteor(meteors[i], t, palette)) meteors.splice(i, 1)
+    }
+    if (t >= nextMeteor) {
+      beginMeteor(t)
+      nextMeteor = t + meteorInterval - (nextMeteor ? (t - nextMeteor) % meteorInterval : 0)
+    }
+  }
+
+  function drawMeteor(m, t, palette) {
+    const delta = t - m.last
+    const held = m.link?.matches(':hover, :focus')
+    if (!held) m.age += delta
+    m.last = t
+    const arrived = meteorIn + meteorGather
+    const fade = smoothUnit((m.age - arrived - meteorMorph - meteorStay) / meteorOut)
+    if (fade >= 1) {
+      m.link?.remove()
+      return true
+    }
+    if (meteorRenderer && m.model === undefined && m.age > 80) {
+      try {
+        m.model = meteorRenderer.prepare(m.source.dataset.meteor, m.form.aspect)
+      } catch {
+        m.model = null
+      }
+    }
+    const model = meteorRenderer && m.model
+    const goal = model && !held ? clampUnit((m.age - arrived) / meteorMorph) * (1 - fade) : 0
+    const movement = Math.min(1, delta / meteorMorph)
+    m.surface += Math.max(-movement, Math.min(movement, goal - m.surface))
+
+    const flight = clampUnit(m.age / meteorIn)
+    const travel = 1 - (1 - flight) ** 1.65
+    const x = m.startX + (m.x - m.startX) * travel
+    const y = m.startY + (m.y - m.startY) * travel
+    const formed = smoothUnit((m.age - meteorIn * .19) / (meteorIn * .81 + meteorGather))
+    const arrival = smoothUnit(m.age / 350)
+    const color = m.source.dataset.meteor === 'blog' ? palette.lilac : palette.ai
+    const tail = (1 - smoothUnit((m.age - meteorIn + 160) / 540)) * smoothUnit(m.age / 200)
+    if (tail > .02) {
+      const length = Math.min(142, m.w * .81)
+      const tailX = x - m.direction * length
+      const tailY = y - length * (m.y - m.startY) / Math.abs(m.x - m.startX)
+      const gradient = ctx.createLinearGradient(tailX, tailY, x, y)
+      gradient.addColorStop(0, particleColor(color, 0))
+      gradient.addColorStop(.76, particleColor(color, tail * .18))
+      gradient.addColorStop(1, particleColor(palette.dot, tail * .43))
+      ctx.strokeStyle = gradient
+      ctx.lineWidth = 1.4 + tail
+      ctx.beginPath(); ctx.moveTo(tailX, tailY); ctx.lineTo(x, y); ctx.stroke()
+      ctx.fillStyle = particleColor(palette.dot, tail * .58)
+      ctx.beginPath(); ctx.arc(x, y, 1.45 + tail, 0, Math.PI * 2); ctx.fill()
+      for (let i = 1; i <= 12; i++) {
+        const along = i / 13, gap = Math.sin(i * 49.7) * (2 + along * 9)
+        ctx.fillStyle = particleColor(color, tail * (1 - along) * .38)
+        ctx.fillRect(x + (tailX - x) * along, y + (tailY - y) * along + gap, 1.1, 1.1)
+      }
+    }
+    if (model && arrival > 0) {
+      if (m.surface === 1 && !held) m.orbit += Math.min(delta, 50) / 1510
+      const scale = 1.19 * (.20 + formed * .80)
+      const entryTurn = -m.direction * (1 - formed)
+      meteorRenderer.draw(model, {
+        x, y, w: m.w * scale, h: m.h * scale,
+        yaw: -.17 + entryTurn * .58 + Math.sin(m.orbit) * .47,
+        pitch: entryTurn * .09 + Math.sin(m.orbit) * .11,
+        surface: m.surface, formed, alpha: arrival * (1 - fade), time: t, light: palette === PAL.light,
+      })
+    } else if (arrival > 0) drawFallbackMeteor(m, x, y, formed, fade, palette, color, arrival)
+    if (!m.link && m.age >= arrived && fade === 0) {
+      const link = document.createElement('a')
+      const label = document.createElement('span')
+      label.textContent = (m.source.querySelector('strong') || m.source).textContent.trim()
+      link.className = 'meteor-link'
+      link.href = m.source.href
+      link.append(label)
+      const { x, y, width, height } = meteorBounds(m.x, m.y, m.w, m.h)
+      Object.assign(link.style, { left: x + 'px', top: y + 'px', width: width + 'px', height: height + 'px' })
+      meteorLinks.append(link)
+      m.link = link
+    }
+    if (fade > .02 && m.link) {
+      m.link.remove()
+      m.link = null
+    }
+  }
+  motionPreference.addEventListener('change', () => resetMeteors())
+  document.addEventListener('visibilitychange', () => resetMeteors())
+
+  /* ---------- 首屏离开视口时停掉画布、流星和 AI 光标，回来再接着画 ---------- */
+  let heroVisible = true, running = false
+  function startFrames() { if (!running && P.length) { running = true; prev = performance.now(); requestAnimationFrame(frame) } }
+  new IntersectionObserver(([entry]) => {
+    heroVisible = entry.isIntersecting
+    if (heroVisible) { nextMeteor = 0; startFrames() }
+    else { resetMeteors(Infinity); ai.show = false; ai.a = 0; aiEl.classList.remove('on'); youEl.classList.remove('on'); you.live = false }
+  }, { rootMargin: '-50% 0px 0px 0px' }).observe(document.getElementById('hero'))
+  // 成果区的块进入视口时淡入；一次性，进来后就不再观察
+  const revealIO = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('in'); revealIO.unobserve(e.target) }
+  }), { rootMargin: '0px 0px -8% 0px' })
+  document.querySelectorAll('.reveal').forEach((el) => revealIO.observe(el))
+
+  /* ---------- 每帧 ---------- */
+  let prev = performance.now()
+  function frame(t) {
+    if (!heroVisible) { running = false; return }
+    const dt = Math.min(0.05, (t - prev) / 1000); prev = t
+    const el = t - t0
+    // AI 光标只在访客静止约 2 秒后出现（从访客光标旁边淡入，再去字上巡游），访客一动就立刻消失（光圈、虚线一起，不留淡出）
+    const idle = t - you.last > 2200
+    if (idle && !ai.show) {
+      ai.show = true; ai.since = t; aiEl.classList.add('on')
+      if (you.live) { ai.x = you.x + 42; ai.y = you.y + 30; ai.vx = ai.vy = 0 }
+    } else if (!idle && ai.show) { ai.show = false; ai.a = 0; aiEl.classList.remove('on') }
+    ai.a += ((ai.show ? 1 : 0) - ai.a) * Math.min(1, dt * 6)
+
+    // AI 的目标：刚出现时先在访客旁边停一下；其余时间在字上巡游
+    const fresh = you.live ? t - (ai.since || -1e9) : 1e9
+    if (fresh < 900) { ai.tx = you.x + 42; ai.ty = you.y + 30 }
+    else {
+      const k = reduce ? 0 : el / 1000
+      const wt = camS.m ? toS(wordBox.x + wordBox.w * (0.5 + Math.sin(k * 0.37) * 0.46), wordBox.y + wordBox.h * (0.5 + Math.sin(k * 0.83 + 1) * 0.42)) : { x: W / 2, y: H / 2 }
+      ai.tx = wt.x; ai.ty = wt.y
+    }
+    // 略欠阻尼的弹簧：有一点惯性和过冲，像另一个人在操作
+    // 刚离开访客时弹簧放软，慢慢飘向字，不要一下冲过去
+    const K = fresh < 2500 ? 10 : 34, C = 2 * Math.sqrt(K) * 0.82
+    ai.vx += ((ai.tx - ai.x) * K - ai.vx * C) * dt
+    ai.vy += ((ai.ty - ai.y) * K - ai.vy * C) * dt
+    ai.x += ai.vx * dt; ai.y += ai.vy * dt
+    const tilt = Math.max(-14, Math.min(14, ai.vx * 0.02))
+    aiEl.style.transform = `translate3d(${ai.x - 2}px, ${ai.y - 2}px, 0)`
+    aiEl.firstElementChild.style.transform = `rotate(${tilt}deg)`
+
+    const C0 = pal()
+    updateCam(t, dt)
+    ctx.fillStyle = C0.bg; ctx.fillRect(0, 0, W, H)
+    drawGalaxy(C0)
+    const LT = lights(C0)
+    drawLightGlow(LT, C0)
+    drawStars(t, C0)
+    drawSpace(t, C0, false)
+    drawMeteors(t, C0)
+    // 交互点反投影到字的平面：物理在平面里算，连线从屏幕上的光标画出去
+    const Q = [], qa = toP(ai.x, ai.y)
+    if (qa && ai.a > 0.02) Q.push({ x: qa.x, y: qa.y, sx: ai.x, sy: ai.y, c: C0.ai, R: Math.min(190, W * 0.22) * ai.a })
+    if (you.live || (!fine && t - you.last < 1500)) { const qy = toP(you.x, you.y); if (qy) Q.push({ x: qy.x, y: qy.y, sx: you.x, sy: you.y, c: C0.you, R: Math.min(170, W * 0.2) }) }
+
+    for (const p of P) {
+      if (p.flight) {
+        moveThroughCloud(p, t)
+      } else if (el > p.delay || reduce) {
+        const jx = reduce ? 0 : Math.sin(el * 0.0011 + p.ph) * 0.9, jy = reduce ? 0 : Math.cos(el * 0.0013 + p.ph) * 0.9
+        let ax = (p.hx + jx - p.x) * 0.06, ay = (p.hy + jy - p.y) * 0.06
+        p.q = -1; p.heat = 0
+        for (let qi = 0; qi < Q.length; qi++) {
+          const q = Q[qi], dx = p.x - q.x, dy = p.y - q.y, d2 = dx * dx + dy * dy
+          if (d2 < q.R * q.R) {
+            const d = Math.sqrt(d2) || 1, f = (1 - d / q.R) ** 2
+            ax += (dx / d) * f * 2; ay += (dy / d) * f * 2
+            if (1 - d / q.R > p.heat) { p.heat = 1 - d / q.R; p.q = qi; p.d = d }
+          }
+        }
+        p.vx = (p.vx + ax) * 0.82; p.vy = (p.vy + ay) * 0.82
+        p.x += p.vx; p.y += p.vy
+      } else p.x += 6
+    }
+
+    for (const p of P) { const pr = toS(p.x, p.y, p.z); p.px = pr.x; p.py = pr.y; p.ps = pr.s }
+
+    // 成对连线 + 注意力线
+    const settled = (p) => Math.abs(p.x - p.hx) + Math.abs(p.y - p.hy) < step * 6
+    ctx.lineWidth = 0.6
+    const byQ = Q.map(() => [])
+    for (const p of P) if (p.q >= 0 && settled(p)) {
+      byQ[p.q].push(p)
+      const n = P[p.nb]
+      if (n && settled(n)) { ctx.strokeStyle = `rgba(${Q[p.q].c},${p.heat * 0.5})`; ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(n.px, n.py); ctx.stroke() }
+    }
+    ctx.lineWidth = 0.5
+    byQ.forEach((arr, qi) => {
+      arr.sort((a, b) => a.d - b.d)
+      for (const p of arr.slice(0, 24)) { ctx.strokeStyle = `rgba(${Q[qi].c},${p.heat ** 1.5 * 0.32})`; ctx.beginPath(); ctx.moveTo(Q[qi].sx, Q[qi].sy); ctx.lineTo(p.px, p.py); ctx.stroke() }
+    })
+    // 两个光标之间的那一根线：Pairwise 的「一对」
+    if (Q.length > 1 && Q[0].c === C0.ai) {
+      const g = ctx.createLinearGradient(Q[1].sx, Q[1].sy, Q[0].sx, Q[0].sy)
+      g.addColorStop(0, `rgba(${C0.you},0.35)`); g.addColorStop(1, `rgba(${C0.ai},0.5)`)
+      ctx.strokeStyle = g; ctx.lineWidth = 0.8; ctx.setLineDash([2, 4])
+      ctx.beginPath(); ctx.moveTo(Q[1].sx, Q[1].sy); ctx.lineTo(Q[0].sx, Q[0].sy); ctx.stroke(); ctx.setLineDash([])
+    }
+    // 云里的前景亮而大，背面的粒子更细，隐约透过前景。
+    const light = C0 === PAL.light
+    const inks = [C0.dot, C0.cool, C0.lilac, C0.aqua]
+    for (const p of P) {
+      const la = light ? 0.6 + lit(p, LT) * 0.45 : 0.55 + lit(p, LT) * 0.5
+      const s = Math.max(0.58, (p.r + p.heat * 1.2) * p.ps * (light ? 1.22 : 1.12))
+      const tint = inks[p.tone]
+      if (p.cloud > 0.02) {
+        const depth = Math.max(0, Math.min(1, (p.ps - 0.7) / 0.68))
+        const alpha = (0.34 + depth * 0.57) * (0.76 + la * 0.24)
+        const radius = s * (0.55 + p.cloud * depth * 0.45)
+        if (p.cloud > 0.45) {
+          const scatter = (4 + depth * 8) * p.cloud
+          const offsetX = Math.cos(p.ph) * scatter, offsetY = Math.sin(p.ph) * scatter
+          const fleck = Math.max(0.65, radius * 0.62)
+          ctx.fillStyle = particleColor(tint, alpha * p.cloud * 0.42)
+          ctx.fillRect(p.px + offsetX, p.py + offsetY, fleck, fleck)
+          ctx.fillRect(p.px - offsetY, p.py + offsetX * 0.6, fleck * 0.8, fleck * 0.8)
+        }
+        if (p.r >= 1.6 && depth > 0.52) {
+          ctx.fillStyle = particleColor(tint, alpha * p.cloud * 0.16)
+          ctx.beginPath(); ctx.arc(p.px, p.py, radius * 2.8, 0, Math.PI * 2); ctx.fill()
+        }
+        ctx.fillStyle = particleColor(tint, alpha)
+        ctx.beginPath(); ctx.arc(p.px, p.py, radius, 0, Math.PI * 2); ctx.fill()
+      } else {
+        const alpha = Math.min(1, C0.dotA * (light ? la : la + 0.18) * p.ink)
+        ctx.fillStyle = p.heat > 0.04 ? `rgba(${Q[p.q].c},${0.45 + p.heat * 0.55})`
+          : particleColor(tint, alpha)
+        if (p.r >= 1.6) {
+          ctx.beginPath(); ctx.arc(p.px, p.py, s * 0.57, 0, Math.PI * 2); ctx.fill()
+        } else {
+          ctx.fillRect(p.px - s / 2, p.py - s / 2, s, s)
+        }
+      }
+    }
+    drawSpace(t, C0, true)
+    requestAnimationFrame(frame)
+  }
+
+  let rt; addEventListener('resize', () => {
+    resetMeteors(Infinity)
+    clearTimeout(rt); rt = setTimeout(() => { sample(); nextMeteor = 0 }, 150)
+  })
+  // 「Joy」下面那行逐字打出来；整句一直在 DOM 里，没打到的部分隐藏
+  const tagEl = document.getElementById('tag'), full = tagEl.textContent
+  async function typewriter() {
+    if (reduce) return
+    tagEl.innerHTML = '<span class="done"></span><i class="tc" aria-hidden="true"></i><span class="rest"></span>'
+    tagEl.setAttribute('aria-label', full)
+    const [done, tc, rest] = tagEl.children
+    rest.textContent = full
+    await sleep(1100)
+    for (let n = 1; n <= full.length; n++) {
+      done.textContent = full.slice(0, n); rest.textContent = full.slice(n)
+      const ch = full[n - 1]
+      await sleep(ch === ' ' ? 70 : /[&,.]/.test(ch) ? 180 : 32 + Math.random() * 46)
+    }
+    tc.classList.add('blink'); await sleep(1600)
+    tc.classList.add('gone')
+    await sleep(320)
+    tagEl.textContent = full; tagEl.removeAttribute('aria-label')
+  }
+
+  document.fonts.load('620 100px Geist').then(() => {
+    typewriter()
+    sample(); if (heroVisible) aiEl.classList.add('on'); startFrames()
+  })
+</script>
+</body>
+</html>

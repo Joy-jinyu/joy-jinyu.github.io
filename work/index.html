@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>
+  // 主题：与简历页同一套规则（?theme= 优先，其次 starlight-theme 记忆，默认深色），要在首帧前定好
+  (function () {
+    var q = new URLSearchParams(location.search).get("theme"), s = "";
+    try { s = localStorage.getItem("starlight-theme") || ""; } catch (e) {}
+    document.documentElement.dataset.theme = q === "light" || q === "dark" ? q : s === "light" ? "light" : "dark";
+    document.documentElement.classList.add("js");
+  })();
+</script>
+<script src="/notes/hero-bg.js" defer></script>
+<title>作品 · Joy｜我做了什么，AI 起了什么作用 · Pairwise</title>
+<meta name="description" content="Joy 的作品集：MarketDeck 行情工作台、Pairdown Markdown 编辑器、modelgate 本机模型网关、站内 AI 写作与小猫，以及上游开源贡献。每个作品都写明 AI 的角色和可以核对的证据。" />
+<meta name="author" content="Joy" />
+<meta name="theme-color" content="#07090f" />
+<link rel="canonical" href="https://www.pairwise.site/work/" />
+<link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Pairwise" />
+<meta property="og:locale" content="zh_CN" />
+<meta property="og:url" content="https://www.pairwise.site/work/" />
+<meta property="og:title" content="作品 · Joy｜我做了什么，AI 起了什么作用" />
+<meta property="og:description" content="两个主打产品、一套 AI 工具链、站内 AI 功能和上游开源贡献，每一项都附 AI 的角色和证据。" />
+<meta property="og:image" content="https://www.pairwise.site/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="作品 · Joy｜我做了什么，AI 起了什么作用" />
+<meta name="twitter:description" content="两个主打产品、一套 AI 工具链、站内 AI 功能和上游开源贡献，每一项都附 AI 的角色和证据。" />
+<meta name="twitter:image" content="https://www.pairwise.site/og.png" />
+<link rel="icon" type="image/png" href="/favicon.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "cfd1847ac0c347a4a677b092214a258d"}'></script>
+<!-- 颜色 token、顶栏、卡片、胶囊按钮都直接引用简历页的样式；work.css 只放本页独有的部分 -->
+<link rel="stylesheet" href="/resume/resume.css?v=1" />
+<link rel="stylesheet" href="/work/work.css?v=1" />
+<script src="/work/work.js?v=1" defer></script>
+</head>
+<body>
+<hero-bg variant="mosaic" intensity="0.5"></hero-bg>
+
+<header class="topbar nav">
+  <div class="topbar-in">
+    <a class="brand" href="/" aria-label="Pairwise 首页"><img src="/joy-mark.png" alt="" width="36" height="36" /><span>Pairwise</span></a>
+    <nav class="links" aria-label="站点导航">
+      <a class="navl" href="/">首页</a>
+      <a class="navl" href="/work/" aria-current="page">作品</a>
+      <a class="navl" href="/blog/">文章</a>
+      <a class="navl" href="/notes/">笔记</a>
+      <a class="navl" href="/resume/">简历</a>
+    </nav>
+    <a class="circ" id="theme-toggle" href="?theme=light" aria-label="切换明暗主题">
+      <svg class="ic-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>
+      <svg class="ic-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </a>
+  </div>
+</header>
+
+<main class="main wk-main">
+
+  <section class="wk-hero" aria-labelledby="wk-title">
+    <div class="tag"><span class="live" aria-hidden="true"></span><span class="mono">WORK · 截至 2026-12-03</span></div>
+    <h1 id="wk-title" class="wk-h1">我做了什么，<span class="hl">AI 起了什么作用</span></h1>
+    <p class="wk-lead">Joy，AI Agent 界面工程师：做 AI 产品的界面，也用 AI agent 把产品做出来。下面每一项都写明 AI 的角色，并附上能自己点开核对的证据。</p>
+    <nav class="wk-toc" aria-label="本页分区">
+      <a class="pill ghost sm" href="#products"><span class="mono">01</span> 主打产品</a>
+      <a class="pill ghost sm" href="#toolchain"><span class="mono">02</span> AI 工具链</a>
+      <a class="pill ghost sm" href="#onsite"><span class="mono">03</span> 站内 AI 功能</a>
+      <a class="pill ghost sm" href="#oss"><span class="mono">04</span> 开源贡献</a>
+    </nav>
+  </section>
+
+  <!-- ① 主打产品 -->
+  <section class="sec wk-sec" id="products" data-sec aria-labelledby="h-products">
+    <div class="sec-head"><span class="sec-num mono">01</span><h2 id="h-products">主打产品</h2><span class="sec-line" aria-hidden="true"></span></div>
+    <p class="wk-intro">两个主打产品。大部分实现由 AI agent 完成，规则、测试和验收由我来定。</p>
+
+    <div class="sec-body wk-stack">
+      <article class="card wk-feature" aria-labelledby="t-marketdeck">
+        <div class="wk-feature-text">
+          <div class="wk-badges"><span class="badge">macOS · iOS（模拟器） · 网页</span><span class="badge wk-warn">截图为演示数据</span></div>
+          <h3 class="card-title" id="t-marketdeck">MarketDeck</h3>
+          <p class="wk-one">按你自己的规则选股、自动跟踪进出的行情工作台。Rust 算价位，AI 写解读和策略；只读，不下单。</p>
+
+          <div class="wk-role">
+            <h4 class="wk-role-h"><span class="wk-ai mono">AI</span> 的角色</h4>
+            <dl class="wk-dl">
+              <dt>产品里</dt>
+              <dd>用一句话描述想要的股票，AI 用现成的 14 种条件把策略填好，超出范围的参数会被丢掉并列出来。操作建议的价位由规则算出，AI 只能在这些价位里挑结论，挑了不存在的价位就算回答无效。</dd>
+              <dt>开发上</dt>
+              <dd>项目规则写明「AI agent 负责 TDD 实现、验证与进度记录，人负责方向与验收」。约 25 天、205 个提交，426 个 Rust 测试，16 份按日期记录的实施计划，提交前有脚本拦住交易接口和凭证。</dd>
+            </dl>
+          </div>
+
+          <p class="wk-note">源码仓库未公开，开发数据取自本地仓库（截至 2026-12-03）。网页版要用 Google 账号登录；看真实行情需要自备券商行情账号，AI 功能需要在设置里填自己的模型 key。</p>
+          <ul class="wk-ev" aria-label="MarketDeck 的证据">
+            <li><a href="https://marketdeck.pairwise.site/" target="_blank" rel="noopener">落地页里的「工作原理」演示</a></li>
+            <li>提交数、测试数、计划页：本地仓库统计，截至 2026-12-03</li>
+          </ul>
+          <div class="acts">
+            <a class="pill dark" href="https://marketdeck.pairwise.site/" target="_blank" rel="noopener">打开落地页<span aria-hidden="true">↗</span><span class="sr-only">（新窗口）</span></a>
+          </div>
+        </div>
+        <div class="wk-shots wk-shots-md">
+          <figure class="wk-shot wk-shot-main">
+            <a href="/work/img/marketdeck-workspace.webp" target="_blank" rel="noopener"><img src="/work/img/marketdeck-workspace.webp" width="1600" height="1075" loading="lazy" decoding="async" alt="MarketDeck 桌面工作区，浅色：左栏自选股，中间 K 线和今日操作建议及 AI 思考过程，右栏新闻" /><span class="sr-only">（新窗口打开大图）</span></a>
+            <figcaption>桌面工作区：K 线旁是今日结论和 AI 的思考过程</figcaption>
+          </figure>
+          <figure class="wk-shot">
+            <a href="/work/img/marketdeck-ai-strategy.webp" target="_blank" rel="noopener"><img src="/work/img/marketdeck-ai-strategy.webp" width="1600" height="1075" loading="lazy" decoding="async" alt="MarketDeck 策略编辑器，深色：输入一句话让 AI 生成选股条件" /><span class="sr-only">（新窗口打开大图）</span></a>
+            <figcaption>一句话让 AI 写策略</figcaption>
+          </figure>
+          <figure class="wk-shot wk-shot-phone">
+            <a href="/work/img/marketdeck-phone.webp" target="_blank" rel="noopener"><img src="/work/img/marketdeck-phone.webp" width="520" height="1147" loading="lazy" decoding="async" alt="MarketDeck 手机宽度的个股详情：报价、K 线与均线、操作建议" /><span class="sr-only">（新窗口打开大图）</span></a>
+            <figcaption>手机宽度的个股详情</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="card wk-feature" aria-labelledby="t-pairdown">
+        <div class="wk-feature-text">
+          <div class="wk-badges"><span class="badge">网页 · macOS 预览版</span><span class="badge">开源</span><span class="badge wk-warn">AI 改写：开发中</span></div>
+          <h3 class="card-title" id="t-pairdown">Pairdown</h3>
+          <p class="wk-one">网页和 macOS 都能用的所见即所得 Markdown 编辑器：表格、公式、流程图直接编辑，文件始终是普通的 <code>.md</code>。</p>
+
+          <div class="wk-role">
+            <h4 class="wk-role-h"><span class="wk-ai mono">AI</span> 的角色</h4>
+            <dl class="wk-dl">
+              <dt>开发上</dt>
+              <dd>66 个非合并提交里 45 个带 Claude 共著标记（约 68%），从第一版编辑器到长文优化和回归测试都有。一次 Web 部署记录 680 项应用测试全过；30 万字符长文的单键耗时中位数从 115 ms 降到 44 ms（仓库里的合成样本测量）。</dd>
+              <dt>产品里</dt>
+              <dd>选中一段文字让 AI 改写，看过结果再回填，可以撤销。这部分还在 <code>feat/ai-editing</code> 分支上，没有进主线，线上版本暂时没有。</dd>
+            </dl>
+          </div>
+
+          <ul class="wk-ev" aria-label="Pairdown 的证据">
+            <li><a href="https://github.com/Joy-jinyu/md/commit/7249906" target="_blank" rel="noopener">首版编辑器提交</a></li>
+            <li><a href="https://github.com/Joy-jinyu/md/actions/runs/46570260208/job/142379358965" target="_blank" rel="noopener">680 项测试的部署日志</a></li>
+            <li><a href="https://github.com/Joy-jinyu/md/commit/09b86c4" target="_blank" rel="noopener">长文优化及测量</a></li>
+            <li><a href="https://github.com/Joy-jinyu/md/tree/feat/ai-editing" target="_blank" rel="noopener">AI 改写分支</a></li>
+          </ul>
+          <div class="acts">
+            <a class="pill dark" href="https://markdown.pairwise.site/" target="_blank" rel="noopener">在线体验<span aria-hidden="true">↗</span><span class="sr-only">（新窗口）</span></a>
+            <a class="pill ghost" href="https://markdown.pairwise.site/lp/" target="_blank" rel="noopener">产品介绍<span class="sr-only">（新窗口）</span></a>
+            <a class="pill ghost" href="https://github.com/Joy-jinyu/md/releases/tag/v0.1.1" target="_blank" rel="noopener">macOS 预览版<span class="sr-only">（新窗口）</span></a>
+            <a class="pill ghost" href="https://github.com/Joy-jinyu/md" target="_blank" rel="noopener">GitHub 源码<span class="sr-only">（新窗口）</span></a>
+          </div>
+        </div>
+        <div class="wk-shots wk-shots-pd">
+          <figure class="wk-shot">
+            <a href="/work/img/pairdown-rich.webp" target="_blank" rel="noopener"><img src="/work/img/pairdown-rich.webp" width="1440" height="1050" loading="lazy" decoding="async" alt="Pairdown 富文本模式：左侧大纲，正文里有表格、Mermaid 流程图和任务列表" /><span class="sr-only">（新窗口打开大图）</span></a>
+            <figcaption>排版模式</figcaption>
+          </figure>
+          <figure class="wk-shot">
+            <a href="/work/img/pairdown-source.webp" target="_blank" rel="noopener"><img src="/work/img/pairdown-source.webp" width="1440" height="1050" loading="lazy" decoding="async" alt="Pairdown 源码模式：同一份文档的 Markdown 原文，含表格、流程图和任务语法" /><span class="sr-only">（新窗口打开大图）</span></a>
+            <figcaption>同一份文档的源码</figcaption>
+          </figure>
+          <figure class="wk-shot wk-shot-phone wk-only-narrow">
+            <a href="/work/img/pairdown-phone.webp" target="_blank" rel="noopener"><img src="/work/img/pairdown-phone.webp" width="430" height="932" loading="lazy" decoding="async" alt="Pairdown 在 430 像素宽的手机上：紧凑工具栏、表格、图表与任务列表" /><span class="sr-only">（新窗口打开大图）</span></a>
+            <figcaption>手机宽度</figcaption>
+          </figure>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ② AI 工具链 -->
+  <section class="sec wk-sec" id="toolchain" data-sec aria-labelledby="h-toolchain">
+    <div class="sec-head"><span class="sec-num mono">02</span><h2 id="h-toolchain">AI 工具链</h2><span class="sec-line" aria-hidden="true"></span></div>
+    <p class="wk-intro">让 AI 稳定交付的工具、规则和方法。</p>
+
+    <div class="sec-body grid2 wk-grid">
+      <article class="card" aria-labelledby="t-modelgate">
+        <div class="wk-badges"><span class="badge">开源 · Rust</span><span class="badge">还没有正式版本</span></div>
+        <h3 class="card-title" id="t-modelgate">modelgate</h3>
+        <p class="wk-one">在本机把 Codex（ChatGPT）订阅接成 OpenAI 兼容接口，支持 OpenAI 接口的客户端把地址指过来就能用。</p>
+        <ol class="wk-flow" aria-label="请求流程">
+          <li><span class="wk-flow-k">客户端</span><span class="wk-flow-v">任意 OpenAI 兼容工具</span></li>
+          <li><span class="wk-flow-k">modelgate</span><span class="wk-flow-v mono">127.0.0.1:8878/v1</span></li>
+          <li><span class="wk-flow-k">模型订阅</span><span class="wk-flow-v">Codex；其他 provider 预留接入</span></li>
+        </ol>
+        <p class="wk-role-line"><span class="wk-ai mono">AI</span> 工具链本身；首个提交由 Claude 共著。</p>
+        <ul class="wk-ev" aria-label="modelgate 的证据">
+          <li><a href="https://github.com/Joy-jinyu/modelgate/commit/53ab567" target="_blank" rel="noopener">首个提交 53ab567</a></li>
+        </ul>
+        <div class="acts"><a class="pill ghost" href="https://github.com/Joy-jinyu/modelgate" target="_blank" rel="noopener">GitHub 源码<span aria-hidden="true">↗</span><span class="sr-only">（新窗口）</span></a></div>
+      </article>
+
+      <article class="card" aria-labelledby="t-workflow">
+        <div class="wk-badges"><span class="badge">方法</span><span class="badge wk-warn">配置本体未公开</span></div>
+        <h3 class="card-title" id="t-workflow">AI agent 工作流</h3>
+        <p class="wk-one">用分级的规则、先计划后动手、按角色分工、验证留证据、经验回写这五步，让 Claude Code 交付的东西可以核对。</p>
+        <ol class="wk-steps" aria-label="五个步骤">
+          <li>规则分级</li><li>先出计划</li><li>角色分工</li><li>验证留证</li><li>经验回写</li>
+        </ol>
+        <p class="wk-role-line"><span class="wk-ai mono">AI</span> 协作开发的方法。整套配置含工作内容，只会公开脱敏后的模板。</p>
+        <ul class="wk-ev" aria-label="工作流的公开证据">
+          <li><a href="https://github.com/Joy-jinyu/joy-jinyu.github.io/blob/master/scripts/check-commit-lang.mjs" target="_blank" rel="noopener">本站的提交规则检查</a></li>
+          <li><a href="https://github.com/Joy-jinyu/ClaudeLine/commit/67926e5" target="_blank" rel="noopener">公开的提交说明 skill</a></li>
+        </ul>
+      </article>
+
+      <article class="card" aria-labelledby="t-series">
+        <div class="wk-badges"><span class="badge">9 篇 · 已发布</span></div>
+        <h3 class="card-title" id="t-series">AI 写界面 · UI 审美</h3>
+        <p class="wk-one">实测 AI 写出来的界面差在哪，给出验收方法和能直接写进规则的约束：布局、动效、排版、间距、状态和一致性。</p>
+        <p class="wk-role-line"><span class="wk-ai mono">AI</span> 是被检查的对象：文章里的规则就是给 AI 用的。</p>
+        <ul class="wk-ev" aria-label="系列文章">
+          <li><a href="/blog/ai-ui-taste/">AI 写得出界面，写不出分寸</a></li>
+          <li><a href="/blog/ai-constraints/">把审美写成约束</a></li>
+          <li><a href="/blog/ai-motion-taste/">动效的六条判断</a></li>
+        </ul>
+        <div class="acts"><a class="pill ghost" href="/blog/ai-ui-taste/">从第一篇读起</a></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ③ 站内 AI 功能 -->
+  <section class="sec wk-sec" id="onsite" data-sec aria-labelledby="h-onsite">
+    <div class="sec-head"><span class="sec-num mono">03</span><h2 id="h-onsite">站内 AI 功能</h2><span class="sec-line" aria-hidden="true"></span></div>
+    <p class="wk-intro">就在这个网站上。两处都用访客自己的模型 key，填上就能试，浏览器直接连模型，本站不经手 key。</p>
+
+    <div class="sec-body grid2 wk-grid">
+      <article class="card" aria-labelledby="t-editor">
+        <div class="wk-badges"><span class="badge">博客 · 投稿编辑器</span></div>
+        <h3 class="card-title" id="t-editor">AI 写作辅助</h3>
+        <p class="wk-one">博客的投稿编辑器内置流式写作辅助，支持插图和 Mermaid 图表；写完用 GitHub 登录就能提交，稿件变成一个 PR，审过后发布。</p>
+        <p class="wk-role-line"><span class="wk-ai mono">AI</span> 产品功能：在编辑器设置里填上自己的 key 才会调用模型。</p>
+        <ul class="wk-ev" aria-label="写作辅助的源码">
+          <li><a href="https://github.com/Joy-jinyu/joy-jinyu.github.io/blob/master/blog/src/lib/editor-host/ai.ts" target="_blank" rel="noopener">编辑器 AI 接入的源码</a></li>
+        </ul>
+        <div class="acts"><a class="pill dark" href="/blog/editor/">打开编辑器</a></div>
+      </article>
+
+      <article class="card" aria-labelledby="t-pet">
+        <div class="wk-badges"><span class="badge">简历页右下角</span></div>
+        <h3 class="card-title" id="t-pet">会聊天的小猫</h3>
+        <p class="wk-one">简历页右下角的 3D 小猫：能读当前页面回答问题，记得之前聊过什么，记忆只存在你自己的浏览器里。</p>
+        <p class="wk-role-line"><span class="wk-ai mono">AI</span> 产品功能：不填 key 时小猫照常陪着，只是不能聊天。</p>
+        <ul class="wk-ev" aria-label="小猫的源码">
+          <li><a href="https://github.com/Joy-jinyu/joy-jinyu.github.io/blob/master/site/pet-ai.js" target="_blank" rel="noopener">对话与记忆的源码</a></li>
+        </ul>
+        <div class="acts"><a class="pill dark" href="/resume/">去简历页找它</a></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ④ 开源贡献 -->
+  <section class="sec wk-sec" id="oss" data-sec aria-labelledby="h-oss">
+    <div class="sec-head"><span class="sec-num mono">04</span><h2 id="h-oss">开源贡献</h2><span class="sec-line" aria-hidden="true"></span></div>
+    <p class="wk-intro">已经被上游合并的 PR，外加一个自己的开源项目。标了「Claude 共著」的，PR 里有带 Claude 共著标记的提交。</p>
+
+    <ul class="sec-body wk-oss">
+      <li class="wk-oss-row">
+        <span class="wk-oss-repo mono">nsh</span>
+        <span class="wk-oss-desc">富文本长文档：只有顶层块移动时才重算可视窗口</span>
+        <span class="wk-oss-tag">Claude 共著</span>
+        <a class="wk-oss-link mono" href="https://github.com/longbridge/nsh/pull/4019" target="_blank" rel="noopener">#4019<span class="sr-only">，nsh 的 PR，新窗口</span></a>
+      </li>
+      <li class="wk-oss-row">
+        <span class="wk-oss-repo mono">nsh</span>
+        <span class="wk-oss-desc">富文本：被裁掉的文字不再抢走下一块的点击</span>
+        <span class="wk-oss-tag"></span>
+        <a class="wk-oss-link mono" href="https://github.com/longbridge/nsh/pull/3804" target="_blank" rel="noopener">#3804<span class="sr-only">，nsh 的 PR，新窗口</span></a>
+      </li>
+      <li class="wk-oss-row">
+        <span class="wk-oss-repo mono">droidpier</span>
+        <span class="wk-oss-desc">iOS 模拟器列表点标题展开，侧栏间距统一</span>
+        <span class="wk-oss-tag">Claude 共著</span>
+        <a class="wk-oss-link mono" href="https://github.com/twosugar/droidpier/pull/73" target="_blank" rel="noopener">#73<span class="sr-only">，droidpier 的 PR，新窗口</span></a>
+      </li>
+      <li class="wk-oss-row">
+        <span class="wk-oss-repo mono">droidpier</span>
+        <span class="wk-oss-desc">设备旋转时外框跟着转，缩放更平滑</span>
+        <span class="wk-oss-tag">Claude 共著</span>
+        <a class="wk-oss-link mono" href="https://github.com/twosugar/droidpier/pull/52" target="_blank" rel="noopener">#52<span class="sr-only">，droidpier 的 PR，新窗口</span></a>
+      </li>
+      <li class="wk-oss-row">
+        <span class="wk-oss-repo mono">noop</span>
+        <span class="wk-oss-desc">工作区同步跳过单机锁目录，扛住文件和目录互换</span>
+        <span class="wk-oss-tag">Claude 共著</span>
+        <a class="wk-oss-link mono" href="https://github.com/huacnlee/noop/pull/396" target="_blank" rel="noopener">#396<span class="sr-only">，noop 的 PR，新窗口</span></a>
+      </li>
+      <li class="wk-oss-row">
+        <span class="wk-oss-repo mono">document</span>
+        <span class="wk-oss-desc">浏览器 Office 的 AI 助手：设置里从 AI 服务拉取模型列表</span>
+        <span class="wk-oss-tag">Claude 共著</span>
+        <a class="wk-oss-link mono" href="https://github.com/ranuts/document/pull/311" target="_blank" rel="noopener">#311<span class="sr-only">，document 的 PR，新窗口</span></a>
+      </li>
+      <li class="wk-oss-row">
+        <span class="wk-oss-repo mono">ClaudeLine</span>
+        <span class="wk-oss-desc">自己的开源项目：在 Claude Code 状态栏显示模型、上下文预算、限流和成本</span>
+        <span class="wk-oss-tag">Claude 共著</span>
+        <a class="wk-oss-link mono" href="https://github.com/Joy-jinyu/ClaudeLine" target="_blank" rel="noopener">仓库<span class="sr-only">，ClaudeLine，新窗口</span></a>
+      </li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <span>数字截至 2026-12-03，来源写在各项旁边。</span>
+    <a class="pill ghost sm" href="/resume/">看简历</a>
+  </div>
+</footer>
+</body>
+</html>
