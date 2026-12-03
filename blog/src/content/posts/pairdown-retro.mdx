@@ -1,0 +1,434 @@
+---
+title: Pairdown：一周 80 个提交的编辑器复盘
+description: 一个 Markdown 编辑器，68% 的非合并提交带 AI 共著标记。讲我和 AI 怎么分工，这个比例怎么数、能说明什么，近 700 项测试兜住了什么，以及测试没拦住的几个坑。
+date: 2026-12-04
+tags: [AI 协作, Claude Code, 复盘, Pairdown]
+meta: 项目复盘
+column: tools
+draft: true
+---
+
+import Callout from '../../components/Callout.astro'
+import Figure from '../../components/Figure.astro'
+
+Pairdown 是我做的 Markdown 编辑器：网页和 macOS 都能用，所见即所得，存下来的始终是普通 `.md` 文件。线上地址 [markdown.pairwise.site](https://markdown.pairwise.site/)，源码在 [GitHub](https://github.com/Joy-jinyu/md)。
+
+第一个提交是 2026-11-25 凌晨，到 12-01 正好一周，写了 80 个提交（截至长文性能修复 `ea7967f`）。
+
+写代码的主要是 AI agent，我定方向、做取舍、验收。下面这几个数，后文逐个讲怎么来的：
+
+| 项 | 数 | 在哪个 commit 上数的 |
+| --- | --- | --- |
+| 提交（含合并） | 80 | `ea7967f` |
+| 非合并提交 | 66 | `ea7967f` |
+| 带 Claude 共著标记 | 45，约 68% | `ea7967f` |
+| 应用测试 | 694 项，全过 | `894a32e`，本机 |
+| 网关 + 登录 Worker 测试 | 54 + 10 项，全过 | `894a32e`，本机 |
+
+> 本篇目标
+>
+> - 能用一段 git 命令数出自己仓库里 AI 共著提交的比例，并说清它能回答什么、不能回答什么。
+> - 能把「AI 自己往下做」和「必须停下来问人」写成仓库里的规则文件，不用每次在对话里重复。
+> - 能挑一处实现改坏、复跑测试，核对 AI 在 PR 里写的「变异检查通过」是不是真的。
+> - 能在「修复已合并」之后，用一条命令查出线上跑的是哪个 commit。
+> - 能用对照组缩小卡顿的触发条件，并用带函数名的 profile 判断热点在框架代码里还是应用代码里。
+
+提交数、比例在 md 仓库的 `ea7967f` 上数；测试和变异检查在 #59 合并后的 `894a32e` 上跑，环境是 macOS、nsh 0.8.0（nightly 2026-12-02）。
+
+性能数字的环境写在用到的地方，样本都是生成的长文档，只说明量级。AI 改写选中文段的功能（#54）还没合并，功能本身不讲，只引用它 PR 里的记录。复现命令和两份规则模板在[附录](#附录复现本文的数字)。
+
+<Figure caption="同一份 Markdown 的两种视图：上面是富文本编辑（大纲、表格、流程图、任务列表），下面切到源码模式。线上站点，1440 px 宽，浅色模式，2026-12-03 截取。">
+  <img src="/blog/posts/pairdown-retro/02-rich-editor.webp" width="1440" height="1050" alt="Pairdown 富文本编辑：左侧大纲，正文有表格、四步流程图和任务列表" />
+  <img src="/blog/posts/pairdown-retro/03-markdown-source.webp" width="1440" height="1050" alt="同一份文档切到源码模式，显示原始的表格、mermaid 和任务列表语法" />
+</Figure>
+
+## 人和 AI 怎么分工
+
+学完这一部分，你能把对 AI 的要求从对话挪进文件，并分清哪些事必须留给人。
+
+### 规则写成文件
+
+**每次开新会话都要重复的要求，写进仓库里的规则文件。** agent 开工先读它们，换一个会话、换一个模型，要求都不会丢。
+
+Pairdown 根目录有三份：
+
+| 文件 | 管什么 |
+| --- | --- |
+| `CLAUDE.md` | 架构、存储方案、当前阶段（190 行） |
+| `EXECUTION.md` | 执行铁律：测试节奏、什么算完成、Git、质量门禁 |
+| `.claude/rules/` | 7 个分领域规则：架构、安全、代码风格、Git、验证等 |
+
+规则分四级，对应 BCP 14（RFC 2119 + RFC 8174）的 MUST / SHOULD / MAY。级别决定 AI 能不能自己变通：
+
+| 级别 | 含义 | 仓库里的例子 |
+| --- | --- | --- |
+| L0 | 违反就停，不交付 | 每次交付前，由没写这段代码的子代理审 diff |
+| L1 | 提交前必须过检查 | `make test` 全部通过 |
+| L2 | 默认照做，偏离要说明 | `CLAUDE.md` 的当前阶段保持最新 |
+| L3 | 可选 | 踩到的 nsh 坑记进计划的「已知问题」 |
+
+最有用的一张表是「什么证据才算完成」，摘自 `EXECUTION.md` 第 3 节：
+
+```md title="EXECUTION.md §3（节选）"
+| Claim | Required evidence | Insufficient evidence |
+|-------|-------------------|-----------------------|
+| Tests passed | `make test` reports zero failures | The tests should pass |
+| The web app works | Screenshots or recorded steps from using `make dev-web` in a browser | The same change works on macOS |
+| A bug is fixed | The original reproduction steps no longer trigger it, and a corresponding test is in place | The code changed |
+```
+
+几个值得注意的地方：
+
+- 右边那列「不够的证据」比左边更要紧。「应该能过」「代码已经改了」这类说法，提前判成不算数。
+- 提交、推送、建仓库、部署 Worker，每一样都要我单独点头（第 4 节）。AI 可以一路写到工作区，出门的动作归人。
+- 中文版的证据表和「哪些事要停下来问人」的模板在[附录](#附录复现本文的数字)，可以直接拷走。
+
+### 哪些事归人
+
+**AI 管「怎么做」；选型、安全取舍、要不要碰别人的东西，留给人定，定了写回规则文件。**
+
+这几件事是我定的，记录都在仓库或 PR 里：
+
+| 决定 | 日期 | 记在哪 |
+| --- | --- | --- |
+| 不用 markdown-it 这类 npm 解析器，用 nsh 的 `TextView.parse` 加项目自己的序列化 | 11-24 | `CLAUDE.md` 架构一节 |
+| AI 改写在 macOS 上可以向任意 HTTPS 地址发请求，网页版只放行名单里的服务商；密钥明文存本地，界面上写明 | 12-02 | #54 描述里的安全决定 |
+| 撤掉一个为截图里「别人家浮层」让位的改动 | 12-03 | #58 |
+
+第三件最能说明为什么要有人看全局。#58 的早期版本在 macOS 上给提示条底部留了 128&nbsp;pt，为的是不挡住截图里一个「Permissions」徽标和一条深色底栏。
+
+审查时确认，那两个浮层属于别的应用，不是 Pairdown 的。这个偏移连同它的测试一起删了。截图里看得见的东西，不一定是本应用的问题。
+
+<Callout type="tip">
+  PR 描述里写错的结论也要改，不要只改代码。#54 起初把设置抽屉的测试失败写成「偶发的加载问题」，后来查清是 nsh nightly 的行为变了，换新版每次都失败。描述里专门加了一条 Correction。
+</Callout>
+
+## 68% 怎么数
+
+学完这一部分，你能在自己的仓库里数出同样的比例，并且不把它说过头。
+
+### 数法
+
+**比例按 Git 提交算：看提交信息里有没有 `Co-authored-by: Claude …` 这一行。** Claude Code 提交时默认在信息末尾加这一行 trailer（设置里可以关掉），这个仓库一直开着，所以它是现成的标记，不用另外记账。
+
+在 md 仓库里跑：
+
+```text title="在 ea7967f 上数（md 仓库，2026-12-04）"
+$ git rev-list --count ea7967f
+80
+$ git rev-list --count --no-merges ea7967f
+66
+$ git log --no-merges --format=%H ea7967f | while read c; do
+    git show -s --format=%B "$c" | grep -qi '^co-authored-by:.*claude' && echo "$c"
+  done | wc -l
+      45
+$ git log --no-merges --format='%(trailers:key=Co-authored-by,valueonly)' ea7967f \
+    | grep -i claude | sed 's/ <.*//' | sort | uniq -c
+  16 Claude Fable 5.2
+  29 Claude Opus 5.5
+```
+
+45 除以 66，约 68%。合并提交不进分母：它只把已有的提交并进主线，不引入新的改动。
+
+换到 #59 合并后的 `894a32e` 再数一次，是 69 个里 47 个，比例还是 68%。
+
+### 它能回答什么
+
+**这个比例回答的是「多少次改动经过了 AI」，不是「AI 写了多少行」，也不是「剩下的是我手写的」。**
+
+| 问题 | 能回答吗 | 原因 |
+| --- | --- | --- |
+| AI 参与了多少次改动 | 能（下限） | 标记是 Claude Code 自动加的 |
+| AI 写了多少行 | 不能 | 一个提交可能 1 行，也可能几千行 |
+| 没标记的是不是手写 | 不能 | 没标记只说明信息里没这一行 |
+| 代码质量好不好 | 不能 | 要看测试和线上表现 |
+
+没标记的 21 个提交，按类型分：
+
+| 类型 | 个数 | 例子 |
+| --- | --- | --- |
+| CI 与发布 | 9 | 加 PR 检查和浏览器测试、准备 0.1.0 预览版 |
+| 文档与许可证 | 3 | 加 MIT 许可证、翻译项目规范 |
+| 功能与修复 | 9 | 产品介绍页、文库侧栏、JSON 代码块查看器 |
+
+这个比例能说明的，是这几项主干功能都能追溯到带标记的提交：第一版编辑器 `7249906`、文库和同步 `69951e5`、长文逐键优化 `09b86c4`、停顿优化 `ea7967f`。
+
+写进简历或作品页时，带上口径和 commit：「截至 `ea7967f`，66 个非合并提交里 45 个带 Claude 共著标记」。只写「AI 写了 68%」，容易被读成代码行数。
+
+## 测试怎么兜底
+
+学完这一部分，你能核对 AI 写的测试是不是真在测东西，并知道修复合并后怎么确认它上线了。
+
+### 只断言用户看得到的
+
+**测试只断言屏幕上的字、能按的按钮和存下来的 Markdown，不断言内部函数、signal 的值和调用次数。** 这条规则的用意：AI 重写实现时，测试不必跟着改；测试红了，就是用户能看到的行为变了。
+
+这条写在 `EXECUTION.md` 第 1 节。测试名本身就是行为描述，跑出来是这样：
+
+```text title="make test 的结尾（894a32e，本机）"
+✓ tests/typing-save.test.tsx › typing over a selection of the same length saves the new letter (853ms)
+✓ tests/typing-save.test.tsx › typing in one paragraph only, then leaving, saves the typed words (963ms)
+✓ tests/typing-save.test.tsx › typing key by key in a middle paragraph until it runs past where the next one started saves the words (1.1s)
+✓ 694 tests: 694 passed, 0 failed (1m 10s)
+```
+
+Markdown 往返是另一类硬约束：没改的文本要逐字节原样写回，改一个块不能动其他块的字节。这些集中在 `tests/doc-roundtrip.test.ts`。
+
+### 变异检查要自己复跑
+
+**AI 写完测试会故意改坏实现、看测试变红，再写进 PR 描述；这一步也是 AI 做的，所以审 PR 时挑一条自己复跑。**
+
+变异检查是 `EXECUTION.md` 测试节奏的最后一步。每个 PR 描述都写了做没做：
+
+| PR 做的事 | 描述里说改坏了什么 | 描述里的结果 |
+| --- | --- | --- |
+| #51 长文逐键优化 | 去掉提示块的位移、范围保护或停手重扫 | 对应测试失败 |
+| #53 停手时不读整篇 | 信任过期的块、去掉长度检查 | 打字保存的测试失败 |
+| #58 库外链接 | 把指向库外的文档重新列出来 | 测试失败 |
+| #59 只读文件 | 去掉源码面板的只读或替换保护 | 只读测试失败 |
+
+我挑 #53 复跑了一次。它的增量读取在 `src/features/editor/doc-json.ts`：上次之后只在一个顶层块里打字，就只重读那一块。`note()` 和 `patched()` 里有几道保护，判断能不能信这个增量。
+
+这个文件和 `tests/typing-save.test.tsx` 从 `ea7967f` 到 `894a32e` 没有改过（`git diff --stat` 为空），所以复跑的就是 PR 当时的代码和测试。每次只改一处，跑这个测试文件，跑完 `git checkout` 改回来：
+
+| 改坏了什么 | 结果 |
+| --- | --- |
+| 第 104 行去掉 `snap.size + delta !== total`（长度对不上） | 5 / 5 通过 |
+| 第 104 行去掉 `delta === 0`（块大小没变） | 5 / 5 通过 |
+| 第 94 行去掉 `since.from !== snap.revision`（基准过期） | 5 / 5 通过 |
+| 第 66 行去掉 `size < since.size`（文档变短） | 5 / 5 通过 |
+| 第 119 行改成 `if (snap) return snap.doc`（永远用缓存） | 0 / 5 通过 |
+| 第 95 行插一句 `throw` | 测试报错「没能保存」 |
+
+#53 的描述写的是「信任过期的块、去掉长度检查，会让这些测试失败」。`patched()` 里的长度检查只有第 104 行这一处，去掉它，5 个测试全过，这半句复现不出来。「信任过期的块」如果指第 119 行永远用缓存，能复现；如果指第 94 行的基准检查，复现不出来。描述没写是哪一行。
+
+最后一行说明测试确实走到了增量这条路，只是没有一个用例能让这几道保护起作用（推断：测试里没造出它们的触发条件）。
+
+所以审 PR 时让描述写清改的是哪一行、哪个测试变红，自己挑一条复跑。改一行、跑一个测试文件，本机每次约 7&nbsp;秒（附录有原样输出）。
+
+### 测试数是快照
+
+**报测试数时写清在哪个 commit、哪台机器上数的；同一个项目一周里能变 18 个。**
+
+| 在哪 | 应用测试 | 出处 |
+| --- | --- | --- |
+| 11-30 · #51 分支 | 676 / 676 | PR 描述 |
+| 12-01 · `6bdd495` 部署 | 680 全过 | Actions run 46570260208 |
+| 12-02 · `ea7967f` 部署 | 684 里 2 个失败 | Actions run 46846843920 |
+| 12-03 · #58 分支 | 688 / 688 | PR 描述 |
+| 12-04 · `894a32e` 本机 | 694 / 694 | 本文 |
+
+计时类测试在 CI 上会抖。15 万字符切片的测试跑三次，取最快的一次和 1200&nbsp;ms 预算比，却拿最后一次的结果判断有没有降级。CI 机器忙时三次是 895、1125、1220&nbsp;ms，就误报了。#50 改成判断和计时用同一次运行。
+
+### 合并不等于上线
+
+**修复合并以后，用部署记录确认线上跑的是哪个 commit；PR 显示已合并，不代表用户已经用上。**
+
+停手时不读整篇的优化就卡在这一步。时间线：
+
+| 发生了什么 | 线上 |
+| --- | --- |
+| **11-30** #51 合并，但漏了停手优化那个提交 | — |
+| **12-01** JSON 查看器部署成功 | 6bdd495 |
+| **12-02** 停手优化另开 #53，合并为 `ea7967f`；部署在 `make verify` 失败，684 项里 2 项不过 | 仍是 6bdd495 |
+| **12-03** 线上走查：每次停手仍有 50–68 ms 的长任务，正好来自这次改掉的两处 | 仍是 6bdd495 |
+| **12-03** #57 修好 nightly 兼容，部署成功 | c3ba091 |
+
+查线上跑的是哪个 commit，一条命令：
+
+```text title="md 仓库，2026-12-04"
+$ gh run list --workflow deploy --branch main --limit 4 \
+    --json headSha,conclusion,createdAt \
+    --jq '.[] | "\(.createdAt[0:10]) \(.headSha[0:7]) \(.conclusion)"'
+2026-12-03 2e36a4d success
+2026-12-03 894a32e success
+2026-12-03 123f866 success
+2026-12-03 c3ba091 success
+$ git merge-base --is-ancestor ea7967f 2e36a4d && echo 已上线
+已上线
+```
+
+前提是这段时间没人从本机用 `make deploy-web` 手动发布、也没回滚过（这个仓库两条路都有）。满足这个前提，最上面那行 `success` 的 commit 就是线上的版本。要确认的修复是它的祖先（`git merge-base --is-ancestor <修复> <线上>`），才算上线了。
+
+<Callout type="pit">
+  12-02 那次失败的 2 项：一项是设置抽屉的断言报 `expected true to be false`（`tests/settings.test.tsx:237`），产品行为没错，新版 nightly 让抽屉在约 200 ms 的退出动画结束后才卸载，测试断言得太早；另一项是长文往返测试在 2.1 s 时被中断，日志里紧挨着一行 `a call into JS exceeded its budget of 2000 ms`，是 nsh 单次 JS 调用的上限。
+</Callout>
+
+## 两次卡顿
+
+学完这一部分，你能从 profile 里找到每个键的多余开销，并用对照组缩小卡顿的范围。
+
+### 不该每键读整篇
+
+**每按一个键、每停一次手，都不该把整篇文档读一遍；文档一长，这种读取先在 profile 里找出来。**
+
+一份 302,909 字符、表格很多的文档，打开时被降级成源码模式。Chrome profile 显示，提示块的标签每按一个键都调一次 `getJSON()` 读整篇，每次约 87&nbsp;ms，占了每键耗时的一半以上。
+
+#51 改成按选区和长度差移动标签，停手时几个功能共用一次 `getJSON()`。#53 再把停手时的整篇读取换成按修订号缓存，只重读改过的那个块：
+
+| 文档 | 改前 | 改后 |
+| --- | --- | --- |
+| 303k 字符，每键耗时中位数（#51） | 115 ms | 40–44 ms |
+| 264k 字符，每键间隔 80–300 ms，长任务（#53） | 44 个（2.8 s） | 1 个（75 ms） |
+| 264k 字符，每键间隔 200–900 ms，长任务（#53） | 84 个（6.0 s） | 1 个（79 ms） |
+
+两组都是 headless Chrome 加本地开发服务器量的，#51 用的是 nsh 0.7.2 nightly。富文本的上限也跟着放宽：字符数从 30 万到 45 万，加权行数从 4000 到 8000。量到的数写在 `EditorScreen.tsx` 上限旁边的注释里，下次升级框架照着重量。
+
+### 卡死几十秒
+
+**卡顿先用对照组缩小范围，再拿带函数名的 profile 定位；结论只写到证据覆盖的地方。**
+
+线上走查复现了一个 P0：打开 216k 字符的文档，在开头改一句，滚轮往下滚 40 格，再在中部打字，整页卡死几十秒。两次测量，按键到下一帧的中位数是 27.2&nbsp;s 和 30.0&nbsp;s，最长 57.2&nbsp;s。
+
+第一轮对照组（线上，2026-12-03）：
+
+| 条件 | 按键到下一帧中位数 | 卡死 |
+| --- | --- | --- |
+| 216k，先改开头再滚、再打字 | 27.2 s / 30.0 s | 是 |
+| 216k，不改开头，直接跳或滚 | 16–22 ms | 否 |
+| 75k 的真实文档副本，同样顺序 | 43 ms | 否 |
+
+线上的 Wasm 没有函数名，profile 只能看到「时间在 Wasm 里」。于是在本机编了一份保留函数名的 nsh 运行时（命令在附录），换进开发页面复现。这一轮卡得轻得多，最长 1.55&nbsp;s，热点和本机安装版的运行时同一类（线上只能看到在 Wasm 里）：
+
+| 指标（带函数名，216k，主样本） | 值 |
+| --- | --- |
+| 采样合计 | 7.52 s |
+| 栈里含 nsh Wasm | 7.04 s（93.6%） |
+| 可视窗口计算 `doc_blocks`（含子调用） | 2.57 s |
+| 其中查块坐标缓存 `RawTable::find`（自身） | 1.31 s |
+
+热点在框架富文本控件的虚拟化里（nsh 源码 `crates/nsh-base/src/rich_editor/view/render.rs`）：视口外用占位块撑高度，占位高度一变，已挂载的块整体移动；块位置一变，又触发全文扫描、重算占位。滚动停在 24,000&nbsp;px 不动时，两次快照的上占位分别是 20,754.5&nbsp;px 和 20,662&nbsp;px，同类变化反复出现。
+
+带函数名的复测也修正了线上走查的结论：跳过「先改开头」，仍有一轮卡到 1.35&nbsp;s，所以它不是必要条件。单独一个 `<RichEditor>` 载入同一份样本，跑了一轮没有复现（最长 37&nbsp;ms）。
+
+截至 12-04 的状态：热点在框架里，能稳定复现的最小环境仍是 Pairdown 本身，英文 issue 草稿写好了还没提交，卡顿没修。
+
+<Callout type="tip">
+  对照组的目标是让「能复现」和「不能复现」只差一个条件。这次还没做到：Pairdown 能复现，单独的编辑器控件跑一轮没复现，差在哪还没找到，所以 issue 里如实写「最小复现仍是整个应用」。
+</Callout>
+
+## 常见坑
+
+1. 修复合并了，线上还是旧的 → PR 合并漏了提交，或部署在测试那一步失败 → 验收时用部署记录查线上的 commit，确认修复是它的祖先。
+2. 文档一长，每个键都卡 → 每键或每次停手都在读整篇文档 → 在 profile 里找整篇读取的调用方，改成增量更新或按修订号缓存。
+3. 框架 nightly 一升级，main 就红 → CI 装最新 nightly，12-01、12-02 两天带进了 4 处行为变化，main 上 7 项测试因此失败 → 单独开一个兼容 PR（#57）先修好 main，再让别的 PR 基于它 rebase。
+4. 只读文件能改，保存时报 `Could not save: The gateway encountered an internal error`，每次启动还弹恢复失败 → 网关的错误映射漏了 `EACCES`，被当成内部错误；编辑器也不知道文件只读 → 加 `no-access` 错误码，读文件时带上只读标记，只读文档直接不让改（#59）。
+5. AI 为截图里的遮挡改了布局，遮挡的却是别的应用 → 截图里看得见的东西都被当成本应用的问题 → 修布局前先确认遮挡物属于谁，这类改动由人审。
+6. 计时测试在 CI 上偶尔失败 → 计时用最快的一次，判断却用最后一次的结果 → 判断和计时用同一次运行（#50）。
+7. PR 写着「变异检查通过」，自己改坏另一处保护，测试还是绿的 → 描述没写改了哪一行，无从核对 → 让描述写清改的是哪一行、哪个测试变红，审 PR 时挑一条复跑。
+8. 大文档滚动后打字卡死几十秒 → 热点在框架虚拟化的占位和块位置互相触发，最小复现仍要 Pairdown 本身 → 用对照组逐个去掉条件，编一份带函数名的运行时拿 profile，整理成能复现的 issue（还没修）。
+
+## 放进项目里
+
+- **「完成」的证据写成一张表。** 左列是说法，中间是要的证据，右列写明哪些说法不算数。
+- **报 AI 比例时带上口径和 commit。** 「按提交、看 trailer、截至某个 commit」，三样缺一样都容易被误读。
+- **审 PR 时复跑一条变异检查。** AI 自己做的变异检查只证明它挑的那一处。
+- **上线以部署记录为准。** 每次验收查线上跑的是哪个 commit。
+- **选型、安全取舍、动别人的东西，留给人。** 定下来就写回规则文件，下一个会话自动带着。
+
+## 附录：复现本文的数字
+
+### 完成证据表模板
+
+照 `EXECUTION.md` 第 3 节改写成中文，按自己项目改命令后放进 `CLAUDE.md` 或 `AGENTS.md`：
+
+```md title="完成证据表（放进 CLAUDE.md 或 AGENTS.md）"
+| 说法 | 需要的证据 | 不算数的证据 |
+|------|-----------|-------------|
+| 类型检查通过 | `make check` 没有报错 | 编辑器里没标红 |
+| 测试通过 | `make test` 零失败的输出 | 「应该能过」 |
+| 网页版能用 | 在浏览器里操作的截图或步骤 | macOS 上同样的改动能用 |
+| bug 修好了 | 原复现步骤不再触发，且有对应的测试 | 代码改了 |
+| 已上线 | 部署记录里线上 commit 包含这个修复 | PR 显示已合并 |
+| 测试真的在测 | 改坏实现后测试变红的输出，写明改了哪一行 | 「做了变异检查」 |
+```
+
+### 停下来问人的模板
+
+照 `EXECUTION.md` 第 0、4 节改写成中文。哪些动作要人点头，写成清单，比在对话里每次叮嘱稳：
+
+```md title="停下来问人（放进 CLAUDE.md 或 AGENTS.md）"
+## 要先问我的事
+
+| 情况 | 做法 |
+|------|------|
+| 提交、推送、建仓库、开 Pages、部署 | 每一样单独问；我在一句话里说了「提交并推送」才连着做 |
+| 加依赖、换解析库这类选型 | 先列两三个方案和代价，等我选 |
+| 放宽安全边界（网络白名单、密钥存法） | 写清代价，我同意后记进 .claude/rules/security.md |
+| 要改的东西不属于本项目（别的应用、上游框架） | 停下，说明证据 |
+| 违反 L0 规则才能交付 | 停下，不交付 |
+
+## 不用问、直接做的事
+
+- 在工作区里写代码、跑测试、跑类型检查
+- 按规则文件里已有的约定修格式、补测试
+```
+
+### 提交与测试
+
+比例和提交数的命令见「数法」一节。按作者日期分天：
+
+```text title="ea7967f 可达的提交，按作者日期（本地时区 +0800），11-25 到 12-01 共 7 天"
+$ git log --format=%ad --date=format:%m-%d ea7967f | sort | uniq -c
+  30 11-25
+   9 11-26
+   3 11-27
+  10 11-28
+  24 11-29
+   3 11-30
+   1 12-01
+```
+
+测试在 `894a32e` 的独立 worktree 里跑：
+
+```text title="三套测试（894a32e，macOS，nsh 0.8.0 nightly 2026-12-02）"
+$ make test
+✓ 694 tests: 694 passed, 0 failed (1m 10s)
+$ make test-gateway
+ℹ tests 54
+ℹ pass 54
+ℹ fail 0
+$ make test-worker
+ℹ tests 10
+ℹ pass 10
+ℹ fail 0
+```
+
+变异检查每次只改一处：`sed` 改一行，跑测试，`git checkout -- src/features/editor/doc-json.ts` 还原。两种结果的原样输出：
+
+```text title="变异检查（894a32e，本机）"
+# 第 104 行去掉长度检查
+$ nsh test tests/typing-save.test.tsx
+✓ 5 tests: 5 passed, 0 failed (7.0s)
+
+# 第 119 行改成永远用缓存
+$ nsh test tests/typing-save.test.tsx
+✗ tests/typing-save.test.tsx › typing over a selection of the same length saves the new letter (898ms)
+…
+error 5 tests: 0 passed, 5 failed (7.1s)
+```
+
+### 带函数名的运行时
+
+线上和安装版的 nsh Wasm 都去掉了 name section。在同一个 nsh 版本（`96acc34`）的源码里关掉 strip 重编，再把产物换成开发页面用的 `nsh-dev.wasm`：
+
+```bash title="编一份保留函数名的 nsh Web 运行时（P0 定位时用的命令）"
+env CARGO_PROFILE_WEB_STRIP=none \
+  CC_wasm32_unknown_unknown=/opt/homebrew/opt/llvm/bin/clang \
+  AR_wasm32_unknown_unknown=/opt/homebrew/opt/llvm/bin/llvm-ar \
+  cargo build --locked -p nsh-platform-web --target wasm32-unknown-unknown \
+  --profile web --no-default-features --features dev
+```
+
+产物 `nsh_platform_web.wasm` 改名为 `web/nsh-dev.wasm`，和同版本的 `nsh.js`、`nsh-syntaxes.bin`、`browser/` 放进一个临时运行时目录，用 `NSH_RUNTIME=<目录> nsh run --target web` 启动。这次产物的 name section 有 14,716,263 字节，CDP 录的 CPU profile 里就能看到 Rust 函数名。
+
+### 性能数字的出处
+
+| 数字 | 出处 |
+| --- | --- |
+| 87 ms、115 → 40–44 ms、上限 30 万 → 45 万字符 | PR #51 / 提交 `09b86c4` |
+| 长任务 44 → 1、84 → 1 | PR #53 / 提交 `ea7967f` |
+| 卡死 27.2 s / 30.0 s，第一轮对照组 | 2026-12-03 线上走查（部署的是 `6bdd495`） |
+| 1.55 s、1.35 s、37 ms、7.04 / 7.52 s、2.57 s、1.31 s、占位高度 | 2026-12-03 P0 卡顿定位（Pairdown `c3ba091`，nsh 96acc34） |
+| 4 处 nightly 行为变化 | PR #54 描述 |
+| main 上 7 项 nightly 失败 | PR #59 描述 |
