@@ -1,11 +1,23 @@
 ---
-/** 侧边栏顶部一行：左边回简历，右边收起菜单；下面沿用 Starlight 默认侧边栏 */
 import Default from '@astrojs/starlight/components/Sidebar.astro';
 import PanelToggle from './PanelToggle.astro';
+
+const siteLinks = [
+	{ label: '首页', href: '/' },
+	{ label: '作品', href: '/work/' },
+	{ label: '文章', href: '/blog/' },
+	{ label: '笔记', href: '/notes/' },
+	{ label: '简历', href: '/resume/' },
+];
 ---
 
 <div class="sidebar-head">
-	<a class="back-link" href="/resume/">← 简历</a>
+	{/* 主题样式通过 back-link 在桌面侧边栏收起时隐藏站点导航 */}
+	<nav class="back-link" aria-label="站点导航">
+		{siteLinks.map(({ label, href }) => (
+			<a href={href} aria-current={href === '/notes/' ? 'location' : undefined}>{label}</a>
+		))}
+	</nav>
 	<PanelToggle panel="sidebar" />
 </div>
 <Default />
@@ -18,25 +30,25 @@ import PanelToggle from './PanelToggle.astro';
 		gap: 0.5rem;
 		min-height: 2rem;
 	}
-	/* min-width:0 让链接随面板收窄一起缩到 0，收起按钮才能留在窄栏里 */
 	.back-link {
+		display: flex;
 		flex: 1 1 auto;
 		min-width: 0;
 		overflow: hidden;
 		white-space: nowrap;
-		padding: 0.25rem 0.5rem;
-		margin-inline-start: -0.5rem;
-		border-radius: 8px;
+	}
+	.back-link a {
+		padding: 0.25em;
+		font-size: var(--sl-text-sm);
 		font-weight: 600;
 		color: var(--strong);
 		text-decoration: none;
-		transition:
-			color 0.2s var(--ease),
-			background 0.2s var(--ease),
-			opacity 0.2s var(--ease);
 	}
-	.back-link:hover {
+	.back-link a:hover,
+	.back-link a[aria-current] {
 		color: var(--brand-2);
-		background: rgba(var(--ink-rgb), 0.04);
+	}
+	.back-link a:focus-visible {
+		outline-offset: -0.15em;
 	}
 </style>
