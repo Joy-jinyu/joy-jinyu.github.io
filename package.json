@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "astro dev --root notes",
-    "dev:blog": "astro dev --root blog",
+    "dev": "cd notes && astro dev",
+    "dev:blog": "cd blog && astro dev",
     "build": "astro build --root notes",
     "build:blog": "astro build --root blog",
     "package:editor": "bash scripts/package-editor.sh",
