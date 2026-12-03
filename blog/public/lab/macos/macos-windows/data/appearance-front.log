@@ -1,0 +1,8 @@
+unified-key-light front="LSDisplayName"="WindowsProbe"
+plain-key-light front="LSDisplayName"="Google Chrome"
+unified-key-dark front="LSDisplayName"="WindowsProbe"
+plain-key-dark front="LSDisplayName"="Google Chrome"
+unified-inactive-light front="LSDisplayName"="Google Chrome"
+plain-inactive-light front="LSDisplayName"="Google Chrome"
+unified-inactive-dark front="LSDisplayName"="Google Chrome"
+plain-inactive-dark front="LSDisplayName"="Google Chrome"

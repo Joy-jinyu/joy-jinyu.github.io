@@ -1,0 +1,24 @@
+# 每次截图请求时真正的前台应用（lsappinfo front）。light 跑了 5 次：第 1 次截图全成但看门狗超时没写出 json、且结果目录被清掉；第 2 次 screencapture 失败（窗口不在当前空间）；第 3 次拍到 parent / alertsheet / appmodal；第 4 次补拍其余几张并写出 json；第 5 次（light-esc）给「取消」设上 Esc，只拍 alert 那一张。第 1、2 次的记录没留下。dark 跑了 2 次：第 2 次补拍 sheet 类三张。
+## light 第 3 次
+parent-light front="LSDisplayName"="PresentationProbe"
+alertsheet-light front="LSDisplayName"="PresentationProbe"
+appmodal-light front="LSDisplayName"="PresentationProbe"
+sheet-light front="LSDisplayName"="iTerm2"
+popover-light front="LSDisplayName"="iTerm2"
+## light 第 4 次
+sheet-light front="LSDisplayName"="PresentationProbe"
+popover-light front="LSDisplayName"="PresentationProbe"
+panel-light front="LSDisplayName"="PresentationProbe"
+hud-light front="LSDisplayName"="PresentationProbe"
+## dark 第 1 次
+alertsheet-dark front="LSDisplayName"="PresentationProbe"
+appmodal-dark front="LSDisplayName"="iTerm2"
+sheet-dark front="LSDisplayName"="iTerm2"
+popover-dark front="LSDisplayName"="iTerm2"
+panel-dark front="LSDisplayName"="iTerm2"
+## dark 第 2 次
+alertsheet-dark front="LSDisplayName"="PresentationProbe"
+sheet-dark front="LSDisplayName"="PresentationProbe"
+popover-dark front="LSDisplayName"="PresentationProbe"
+## light-esc（第 5 次）
+alertsheet-light-esc front="LSDisplayName"="PresentationProbe"
