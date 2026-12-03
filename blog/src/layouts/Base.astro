@@ -90,9 +90,10 @@ const ogImage = new URL('/og.png', Astro.site)
           <span>Pairwise</span>
         </a>
         <nav aria-label="站点导航">
+          <a href="/">首页</a>
+          <a href="/work/">作品</a>
           <a href={base} aria-current={Astro.url.pathname === base ? 'page' : undefined}>文章</a>
-          <a href={`${base}editor/`} aria-current={Astro.url.pathname === `${base}editor/` ? 'page' : undefined}>投稿</a>
-          <a href="/notes/">Notes</a>
+          <a href="/notes/">笔记</a>
           <a href="/resume/">简历</a>
           <SiteSearch />
           <AiSettings />
