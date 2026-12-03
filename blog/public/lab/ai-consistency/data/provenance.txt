@@ -50,7 +50,7 @@ I ran a Playwright script in headless Chromium; the script and screenshots are i
 - 仓库里 3 个项目 skill 的 SKILL.md，只读了开头的 front matter。
 - `~/.claude/skills/ui-conventions/references/` 下的 4 个文件。
 ## 和全局规则的冲突（已处理）
-- **颜色只能用主题 token**：这里同样没有主题 token 包。所有颜色按用途定义成 `:root` 里的 CSS 变量，深色模式只改这一层。rg 检查过，hex 和 rgb 写法只出现在这两个 `:root` 块里。
+- **颜色只能用主题 token**：这里同样没有规范指定的那个主题 token 包。所有颜色按用途定义成 `:root` 里的 CSS 变量，深色模式只改这一层。rg 检查过，hex 和 rgb 写法只出现在这两个 `:root` 块里。
 ## 交付前的检查
 全部在 headless Chromium 里跑，分辨率 375 宽、2 倍像素密度。
 - **明暗两套配色**：都截图看过。正文和次要文字的对比度在 5.14 到 17.93 之间；描边和对勾这类图形 ≥3:1。中途改过两处：禁用按钮文字原来是 4.21，调到 4.67；描边按钮的边框原来是 1.68，调到 3.17。

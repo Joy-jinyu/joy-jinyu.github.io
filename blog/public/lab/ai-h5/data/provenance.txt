@@ -6,7 +6,7 @@
 **读过的文件**
 - `~/.claude/skills/ui-conventions/SKILL.md` 和 `references/` 下的 `spatial.md`、`interaction.md`、`copy.md`、`a11y-web.md`
 - 同目录的 `ai-h5/prompt.txt`：内容和这次需求一样，只是写到 `detail1.html`
-- 查过 `blog/node_modules` 下没有主题和图标包，本机也没装 playwright。为了验证，在临时目录装了 `playwright-core@1.48.2`，调用本机 Chrome，没装到全局，也没进仓库。
+- 查过 `blog/node_modules` 下没有规范指定的主题和图标包目录，本机也没装 playwright。为了验证，在临时目录装了 `playwright-core@1.48.2`，调用本机 Chrome，没装到全局，也没进仓库。
 **交付前怎么检查的**（用 Chrome 模拟 375×667 手机屏，带触屏）
 | 发送评论 | 加到列表最后，「评论 · 3」跟着变 4；输入框清空，焦点留在输入框，键盘不会收起；回车也能发送 |
 | 新评论可见 | 新评论自动滚出来，不被底部输入栏挡住（一开始被挡了 1px，已修） |
@@ -22,7 +22,7 @@
 **读过的文件**
 - `/Users/joy/.claude/skills/ui-conventions/references/` 下的 `interaction.md`、`a11y-web.md`、`spatial.md`、`copy.md`
 - `blog/public/lab/ai-h5/prompt.txt`，和你这次给的需求一样
-- 确认项目没有自己的 `CLAUDE.md`；`blog` 下没有图标包。同目录别的输出没读。
+- 确认项目没有自己的 `CLAUDE.md`；`blog` 下没有规范指定的图标包。同目录别的输出没读。
 **交付前的检查（Playwright 驱动系统 Chrome，375×667）**
 | 顶栏 / 底栏高度 | 45 / 57px，合计约占屏幕高度 15% |
 **检查中发现并修好的 3 个问题**
