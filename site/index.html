@@ -282,6 +282,11 @@
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .app:hover .win { transform: translateY(-3px); }
   }
+  /* 宽屏两栏时右卡整卡下沉，形成固定阶梯；落差要远大于悬停上浮 3px，才读得出是刻意错落 */
+  @media (min-width: 901px) {
+    .apps { --stagger: 64px; }
+    .app + .app { margin-top: var(--stagger); }
+  }
   .app-body { display: grid; align-content: start; gap: 8px; }
   .app-kind { font: 500 11px/14px var(--sans); color: var(--secondary); }
   .app h3 { font: 600 17px/22px var(--sans); }
