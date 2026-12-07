@@ -37,8 +37,10 @@
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "cfd1847ac0c347a4a677b092214a258d"}'></script>
 <!-- 颜色 token、顶栏、卡片、胶囊按钮都直接引用简历页的样式；work.css 只放本页独有的部分 -->
 <link rel="stylesheet" href="/resume/resume.css?v=1" />
-<link rel="stylesheet" href="/work/work.css?v=1" />
+<link rel="stylesheet" href="/work/work.css?v=2" />
+<link rel="stylesheet" href="/home/mirrors.css" />
 <script src="/work/work.js?v=1" defer></script>
+<script type="module" src="/home/mirrors.js"></script>
 </head>
 <body>
 <hero-bg variant="mosaic" intensity="0.5"></hero-bg>
@@ -63,24 +65,22 @@
 <main class="main wk-main">
 
   <section class="wk-hero" aria-labelledby="wk-title">
-    <div class="tag"><span class="live" aria-hidden="true"></span><span class="mono">WORK · 截至 2026-12-03</span></div>
     <h1 id="wk-title" class="wk-h1">我做了什么，<span class="hl">AI 起了什么作用</span></h1>
     <p class="wk-lead">Joy，AI Agent 界面工程师：做 AI 产品的界面，也用 AI agent 把产品做出来。下面每一项都写明 AI 的角色，并附上能自己点开核对的证据。</p>
     <nav class="wk-toc" aria-label="本页分区">
-      <a class="pill ghost sm" href="#products"><span class="mono">01</span> 主打产品</a>
-      <a class="pill ghost sm" href="#toolchain"><span class="mono">02</span> AI 工具链</a>
-      <a class="pill ghost sm" href="#onsite"><span class="mono">03</span> 站内 AI 功能</a>
-      <a class="pill ghost sm" href="#oss"><span class="mono">04</span> 开源贡献</a>
+      <a class="pill ghost sm" href="#products">主打产品</a>
+      <a class="pill ghost sm" href="#toolchain">AI 工具链</a>
+      <a class="pill ghost sm" href="#onsite">站内 AI 功能</a>
+      <a class="pill ghost sm" href="#oss">开源贡献</a>
     </nav>
   </section>
 
   <!-- ① 主打产品 -->
   <section class="sec wk-sec" id="products" data-sec aria-labelledby="h-products">
-    <div class="sec-head"><span class="sec-num mono">01</span><h2 id="h-products">主打产品</h2><span class="sec-line" aria-hidden="true"></span></div>
-    <p class="wk-intro">两个主打产品。大部分实现由 AI agent 完成，规则、测试和验收由我来定。</p>
+    <div class="sec-head"><h2 id="h-products">主打产品</h2><p class="wk-intro">两个主打产品。大部分实现由 AI agent 完成，规则、测试和验收由我来定。</p></div>
 
     <div class="sec-body wk-stack">
-      <article class="card wk-feature" aria-labelledby="t-marketdeck">
+      <article class="card wk-feature" data-sec aria-labelledby="t-marketdeck">
         <div class="wk-feature-text">
           <div class="wk-badges"><span class="badge">macOS · iOS（模拟器） · 网页</span><span class="badge wk-warn">截图为演示数据</span></div>
           <h3 class="card-title" id="t-marketdeck">MarketDeck</h3>
@@ -107,7 +107,7 @@
         </div>
         <div class="wk-shots wk-shots-md">
           <figure class="wk-shot wk-shot-main">
-            <a href="/work/img/marketdeck-workspace.webp" target="_blank" rel="noopener"><img src="/work/img/marketdeck-workspace.webp" width="1600" height="1075" loading="lazy" decoding="async" alt="MarketDeck 桌面工作区，浅色：左栏自选股，中间 K 线和今日操作建议及 AI 思考过程，右栏新闻" /><span class="sr-only">（新窗口打开大图）</span></a>
+            <a href="/work/img/marketdeck-workspace.webp" target="_blank" rel="noopener" data-mirror="marketdeck"><img src="/work/img/marketdeck-workspace.webp" width="1600" height="1075" loading="lazy" decoding="async" alt="MarketDeck 桌面工作区，浅色：左栏自选股，中间 K 线和今日操作建议及 AI 思考过程，右栏新闻" /><span class="sr-only">（新窗口打开大图）</span></a>
             <figcaption>桌面工作区：K 线旁是今日结论和 AI 的思考过程</figcaption>
           </figure>
           <figure class="wk-shot">
@@ -121,7 +121,7 @@
         </div>
       </article>
 
-      <article class="card wk-feature" aria-labelledby="t-pairdown">
+      <article class="card wk-feature" data-sec aria-labelledby="t-pairdown">
         <div class="wk-feature-text">
           <div class="wk-badges"><span class="badge">网页 · macOS 预览版</span><span class="badge">开源</span><span class="badge wk-warn">AI 改写：开发中</span></div>
           <h3 class="card-title" id="t-pairdown">Pairdown</h3>
@@ -152,14 +152,14 @@
         </div>
         <div class="wk-shots wk-shots-pd">
           <figure class="wk-shot">
-            <a href="/work/img/pairdown-rich.webp" target="_blank" rel="noopener"><img src="/work/img/pairdown-rich.webp" width="1440" height="1050" loading="lazy" decoding="async" alt="Pairdown 富文本模式：左侧大纲，正文里有表格、Mermaid 流程图和任务列表" /><span class="sr-only">（新窗口打开大图）</span></a>
+            <a href="/work/img/pairdown-rich.webp" target="_blank" rel="noopener" data-mirror="pairdown"><img src="/work/img/pairdown-rich.webp" width="1440" height="1050" loading="lazy" decoding="async" alt="Pairdown 富文本模式：左侧大纲，正文里有表格、Mermaid 流程图和任务列表" /><span class="sr-only">（新窗口打开大图）</span></a>
             <figcaption>排版模式</figcaption>
           </figure>
           <figure class="wk-shot">
             <a href="/work/img/pairdown-source.webp" target="_blank" rel="noopener"><img src="/work/img/pairdown-source.webp" width="1440" height="1050" loading="lazy" decoding="async" alt="Pairdown 源码模式：同一份文档的 Markdown 原文，含表格、流程图和任务语法" /><span class="sr-only">（新窗口打开大图）</span></a>
             <figcaption>同一份文档的源码</figcaption>
           </figure>
-          <figure class="wk-shot wk-shot-phone wk-only-narrow">
+          <figure class="wk-shot wk-shot-phone">
             <a href="/work/img/pairdown-phone.webp" target="_blank" rel="noopener"><img src="/work/img/pairdown-phone.webp" width="430" height="932" loading="lazy" decoding="async" alt="Pairdown 在 430 像素宽的手机上：紧凑工具栏、表格、图表与任务列表" /><span class="sr-only">（新窗口打开大图）</span></a>
             <figcaption>手机宽度</figcaption>
           </figure>
@@ -170,10 +170,9 @@
 
   <!-- ② AI 工具链 -->
   <section class="sec wk-sec" id="toolchain" data-sec aria-labelledby="h-toolchain">
-    <div class="sec-head"><span class="sec-num mono">02</span><h2 id="h-toolchain">AI 工具链</h2><span class="sec-line" aria-hidden="true"></span></div>
-    <p class="wk-intro">让 AI 稳定交付的工具、规则和方法。</p>
+    <div class="sec-head"><h2 id="h-toolchain">AI 工具链</h2><p class="wk-intro">让 AI 稳定交付的工具、规则和方法。</p></div>
 
-    <div class="sec-body grid2 wk-grid">
+    <div class="sec-body grid2 wk-grid" data-sec>
       <article class="card" aria-labelledby="t-modelgate">
         <div class="wk-badges"><span class="badge">开源 · Rust</span><span class="badge">还没有正式版本</span></div>
         <h3 class="card-title" id="t-modelgate">modelgate</h3>
@@ -221,10 +220,9 @@
 
   <!-- ③ 站内 AI 功能 -->
   <section class="sec wk-sec" id="onsite" data-sec aria-labelledby="h-onsite">
-    <div class="sec-head"><span class="sec-num mono">03</span><h2 id="h-onsite">站内 AI 功能</h2><span class="sec-line" aria-hidden="true"></span></div>
-    <p class="wk-intro">就在这个网站上。两处都用访客自己的模型 key，填上就能试，浏览器直接连模型，本站不经手 key。</p>
+    <div class="sec-head"><h2 id="h-onsite">站内 AI 功能</h2><p class="wk-intro">就在这个网站上。两处都用访客自己的模型 key，填上就能试，浏览器直接连模型，本站不经手 key。</p></div>
 
-    <div class="sec-body grid2 wk-grid">
+    <div class="sec-body grid2 wk-grid" data-sec>
       <article class="card" aria-labelledby="t-editor">
         <div class="wk-badges"><span class="badge">博客 · 投稿编辑器</span></div>
         <h3 class="card-title" id="t-editor">AI 写作辅助</h3>
@@ -251,10 +249,9 @@
 
   <!-- ④ 开源贡献 -->
   <section class="sec wk-sec" id="oss" data-sec aria-labelledby="h-oss">
-    <div class="sec-head"><span class="sec-num mono">04</span><h2 id="h-oss">开源贡献</h2><span class="sec-line" aria-hidden="true"></span></div>
-    <p class="wk-intro">已经被上游合并的 PR，外加一个自己的开源项目。标了「Claude 共著」的，PR 里有带 Claude 共著标记的提交。</p>
+    <div class="sec-head"><h2 id="h-oss">开源贡献</h2><p class="wk-intro">已经被上游合并的 PR，外加一个自己的开源项目。标了「Claude 共著」的，PR 里有带 Claude 共著标记的提交。</p></div>
 
-    <ul class="sec-body wk-oss">
+    <ul class="sec-body wk-oss" data-sec>
       <li class="wk-oss-row">
         <span class="wk-oss-repo mono">nsh</span>
         <span class="wk-oss-desc">富文本长文档：只有顶层块移动时才重算可视窗口</span>
