@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -12,30 +12,41 @@
     document.documentElement.dataset.theme = q === "light" || q === "dark" ? q : s === "light" || s === "dark" ? s : sys;
     document.documentElement.classList.add("js");
   })();
+  // 语言：默认英文；?lang=zh / ?lang=en 切换并记住，之后不带参数也沿用，其他值当没传。文案替换在 body 末尾的字典脚本里
+  // 中文模式先隐藏 body，字典替换完再显示，避免慢网下先闪英文；字典脚本出错时由 DOMContentLoaded 兜底显示
+  (function () {
+    var q = new URLSearchParams(location.search).get("lang"), v = "", root = document.documentElement;
+    if (q === "zh" || q === "en") { v = q; try { localStorage.setItem("pairwise-lang", q); } catch (e) {} }
+    else { try { v = localStorage.getItem("pairwise-lang") || ""; } catch (e) {} }
+    root.lang = v === "zh" ? "zh-CN" : "en";
+    if (v !== "zh") return;
+    root.classList.add("i18n-wait");
+    addEventListener("DOMContentLoaded", function () { root.classList.remove("i18n-wait"); });
+  })();
 </script>
-<title>Pairwise · Joy｜AI 时代的设计与前端</title>
+<title data-i18n="title">Pairwise · Joy | Design and frontend for the AI era</title>
 <!-- SEO：描述、规范网址、分享卡片（og.png 由 og.html 渲染而来）、结构化数据 -->
-<meta name="description" content="Pairwise 是 Joy 的个人站：AI 时代的设计与前端。这里有 AI 应用开发博客、前端技术笔记和简历。" />
+<meta name="description" content="Pairwise is Joy's personal site on design and frontend in the AI era, with a blog on building AI apps, frontend notes, and a resume." data-i18n-content="desc" />
 <meta name="author" content="Joy" />
 <meta name="theme-color" content="#050608" />
 <link rel="canonical" href="https://www.pairwise.site/" />
 <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
-<link rel="alternate" type="application/rss+xml" title="Pairwise 博客" href="/blog/rss.xml" />
+<link rel="alternate" type="application/rss+xml" title="Pairwise blog" data-i18n-title="rss" href="/blog/rss.xml" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Pairwise" />
-<meta property="og:locale" content="zh_CN" />
+<meta property="og:locale" content="en_US" data-i18n-content="locale" />
 <meta property="og:url" content="https://www.pairwise.site/" />
 <meta property="og:title" content="Pairwise · Joy" />
-<meta property="og:description" content="Pairwise 是 Joy 的个人站：AI 时代的设计与前端。这里有 AI 应用开发博客、前端技术笔记和简历。" />
+<meta property="og:description" content="Pairwise is Joy's personal site on design and frontend in the AI era, with a blog on building AI apps, frontend notes, and a resume." data-i18n-content="desc" />
 <meta property="og:image" content="https://www.pairwise.site/og.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Pairwise · Joy" />
-<meta name="twitter:description" content="Pairwise 是 Joy 的个人站：AI 时代的设计与前端。这里有 AI 应用开发博客、前端技术笔记和简历。" />
+<meta name="twitter:description" content="Pairwise is Joy's personal site on design and frontend in the AI era, with a blog on building AI apps, frontend notes, and a resume." data-i18n-content="desc" />
 <meta name="twitter:image" content="https://www.pairwise.site/og.png" />
 <!-- WebSite 的 name 决定 Google 搜索结果里显示的站点名；Person 描述页面主人 -->
-<script type="application/ld+json">
+<script type="application/ld+json" id="ld">
 {
   "@context": "https://schema.org",
   "@graph": [
@@ -44,21 +55,21 @@
     "@id": "https://www.pairwise.site/#website",
     "name": "Pairwise",
     "alternateName": ["Pairwise AI", "pairwise.site", "Pairwise · Joy"],
-    "description": "Joy 的个人站：AI 应用前端工程简历、AI 应用开发博客和前端技术笔记。",
+    "description": "Joy's personal site: a resume in AI app frontend engineering, a blog on building AI apps, and frontend notes.",
     "url": "https://www.pairwise.site/",
-    "inLanguage": "zh-CN",
+    "inLanguage": "en",
     "publisher": { "@id": "https://www.pairwise.site/#joy" }
   },
   {
   "@type": "Person",
   "@id": "https://www.pairwise.site/#joy",
   "name": "Joy",
-  "jobTitle": "AI 应用前端工程师",
-  "description": "9 年 Web 前端经验，负责金融 AI Agent 平台的前端基建与对话核心链路。",
+  "jobTitle": "AI Application Frontend Engineer",
+  "description": "9 years in web frontend; owns the frontend infrastructure and the core chat flow of a financial AI agent platform.",
   "url": "https://www.pairwise.site/",
   "image": "https://www.pairwise.site/joy-mark.png",
-  "alumniOf": { "@type": "CollegeOrUniversity", "name": "成都东软学院" },
-  "knowsAbout": ["React", "TypeScript", "Next.js", "Vue", "AI Agent", "LLM 应用前端", "前端工程化", "性能优化"],
+  "alumniOf": { "@type": "CollegeOrUniversity", "name": "Chengdu Neusoft University" },
+  "knowsAbout": ["React", "TypeScript", "Next.js", "Vue", "AI Agent", "LLM app frontends", "Frontend engineering", "Performance optimization"],
   "sameAs": ["https://t.me/joy_jinyu", "https://github.com/Joy-jinyu"]
   },
   {
@@ -66,7 +77,7 @@
   "@id": "https://markdown.pairwise.site/#app",
   "name": "Pairdown",
   "url": "https://markdown.pairwise.site/",
-  "description": "Joy 做的所见即所得 Markdown 编辑器：文档保持纯 .md 文件，支持表格、公式、Mermaid 图，可选 GitHub 同步。",
+  "description": "A WYSIWYG Markdown editor built by Joy: documents stay plain .md files, with tables, math, Mermaid diagrams, and optional GitHub sync.",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Any",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -130,6 +141,7 @@
   @media (pointer: fine) { html.own-cursor :is(#c, .hero, .hero *, #meteor-links, #meteor-links *) { cursor: none !important; } }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
   a { color: inherit; text-decoration: none; }
+  .i18n-wait body { visibility: hidden; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* 焦点环：框外 3、框内 0.5，宽 3.5，跟着圆角（PTR-12） */
   :focus-visible { outline: 3.5px solid var(--focus); outline-offset: -0.5px; }
@@ -336,6 +348,23 @@
   .js .reveal.in { opacity: 1; transform: none; }
   @media (prefers-reduced-motion: reduce) { .js .reveal { transform: none; transition: opacity 0.35s linear; } }
 
+  /*
+   * 滚动入场：每屏从视口底部进来时 0.92，顶边到视口中部时 100%，底边从中部滚到顶时再缩回 0.92，跟滚动位置连续联动。
+   * 进场动画走 scale 属性、离场走 transform，两者相乘互不覆盖；首屏只有离场。固定定位的画布、工具栏、光标、流星都在 body 下，不受 transform 影响。
+   * 不支持滚动驱动动画的浏览器没有效果，不做 JS 兜底
+   */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .hero { transform-origin: 50% 100%; animation: screen-out linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+      .content > section {
+        animation: screen-in linear both, screen-out linear both; animation-timeline: view(), view();
+        animation-range: cover 0% cover 50vh, cover calc(100% - 50vh) cover 100%;
+      }
+      @keyframes screen-in { from { scale: 0.92; } to { scale: 1; } }
+      @keyframes screen-out { from { transform: none; } to { transform: scale(0.92); } }
+    }
+  }
+
   /* 触控：布局不变，只把点按区放到 44（PTR-18、HIG 触控目标） */
   @media (pointer: coarse) {
     .tb { width: 44px; height: 44px; }
@@ -351,7 +380,7 @@
     .output { grid-template-columns: 1fr; }
     .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  /* 矮屏手机（如 375×667）放不下英文标语，留中文定位那句 */
+  /* 矮屏手机（如 375×667）放不下英文标语，留下面那句定位 */
   @media (max-width: 640px) and (max-height: 720px) { .sign .tag { display: none; } }
   @media (max-width: 640px) {
     .dock { flex-direction: column; align-items: stretch; gap: 16px; }
@@ -373,28 +402,28 @@
 <div class="sign">
   <b>Joy</b>
   <span class="tag" id="tag">designing &amp; building interfaces for the AI era</span>
-  <p class="pitch">AI Agent 界面工程师：做 AI 产品的界面，也用 AI agent 把产品做出来。有做出来的作品，也有可以照着用的方法。</p>
+  <p class="pitch" data-i18n="pitch">AI agent interface engineer: I build interfaces for AI products, and use AI agents to build the products. Here's the work I've shipped, and the methods you can follow.</p>
   <div class="suggest" id="suggest">
-    <nav aria-label="站点导航" id="nav">
-      <a href="/" aria-current="page">首页</a>
-      <a href="/work/">作品</a>
-      <a href="/blog/" data-meteor="blog">文章</a>
-      <a href="/notes/" data-meteor="notes">笔记</a>
-      <a href="/resume/" data-meteor="resume">简历</a>
+    <nav aria-label="Site" data-i18n-label="navLabel" id="nav">
+      <a href="/" aria-current="page" data-i18n="navHome">Home</a>
+      <a href="/work/" data-i18n="work">Work</a>
+      <a href="/blog/" data-meteor="blog" data-i18n="navBlog">Writing</a>
+      <a href="/notes/" data-meteor="notes" data-i18n="navNotes">Notes</a>
+      <a href="/resume/" data-meteor="resume" data-i18n="navResume">Resume</a>
     </nav>
     <span class="hint" id="hint"><span><span class="tap">tap to </span>accept</span><kbd>Tab</kbd></span>
   </div>
 </div>
-<a class="scroll-cue" href="#showcase">作品、产出和做法<svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v8M2.5 6.5 6 10l3.5-3.5"/></svg></a>
+<a class="scroll-cue" href="#showcase"><span data-i18n="cue">Work, output, and method</span><svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v8M2.5 6.5 6 10l3.5-3.5"/></svg></a>
 </div>
 </header>
 
 <main class="content" id="showcase">
   <!-- 作品：文案取自 /work/ 页和 commander/intake 的 showcase-marketdeck.md、showcase-pairdown.md -->
   <section aria-labelledby="h-apps">
-    <span class="eyebrow">作品</span>
-    <h2 id="h-apps">两个做出来的产品，AI 都在里面</h2>
-    <p class="lede">大部分实现由 AI agent 完成，规则、测试和验收由我来定。截图来自真实运行的界面。</p>
+    <span class="eyebrow" data-i18n="work">Work</span>
+    <h2 id="h-apps" data-i18n="appsTitle">Two shipped products, with AI inside both</h2>
+    <p class="lede" data-i18n="appsLede">AI agents wrote most of the implementation; I set the rules, tests, and acceptance criteria. Screenshots come from the running apps.</p>
     <div class="apps">
       <article class="app reveal" aria-labelledby="t-md">
         <a class="win" href="https://marketdeck.pairwise.site/" tabindex="-1" aria-hidden="true">
@@ -402,10 +431,10 @@
           <img src="/home/marketdeck-workspace.webp" width="1120" height="692" loading="lazy" decoding="async" alt="" />
         </a>
         <div class="app-body">
-          <span class="app-kind">行情工作台 · macOS · iOS（模拟器） · 网页 · 截图为演示数据</span>
-          <h3 id="t-md"><a href="https://marketdeck.pairwise.site/" data-meteor="market"><strong>MarketDeck</strong><span class="arr" aria-hidden="true">↗</span><span class="sr">，打开落地页</span></a></h3>
-          <p>按你自己的规则选股、自动跟踪进出的行情工作台。Rust 算价位，AI 写解读和策略；只读，不下单。</p>
-          <div class="ai-line"><span class="ai-tag">AI</span><p>一句话让 AI 用现成的 14 种条件写选股策略；操作建议的价位由规则算出，AI 只能在里面挑结论。开发上 agent 负责 TDD 实现，人负责方向与验收：约 25 天、205 个提交、426 个 Rust 测试。</p></div>
+          <span class="app-kind" data-i18n="mdKind">Market workspace · macOS · iOS (simulator) · Web · demo data in screenshot</span>
+          <h3 id="t-md"><a href="https://marketdeck.pairwise.site/" data-meteor="market"><strong>MarketDeck</strong><span class="arr" aria-hidden="true">↗</span><span class="sr" data-i18n="mdLink">, open landing page</span></a></h3>
+          <p data-i18n="mdDesc">A market workspace that screens stocks by your own rules and tracks entries and exits for you. Rust computes the price levels; AI writes the commentary and strategies. It's read-only and never places orders.</p>
+          <div class="ai-line"><span class="ai-tag">AI</span><p data-i18n="mdAi">One sentence gets AI to write a screening strategy from 14 ready-made conditions; the price levels in trade suggestions come from rules, and AI can only pick a conclusion within them. In development the agent did the TDD implementation and I owned direction and acceptance: about 25 days, 205 commits, 426 Rust tests.</p></div>
         </div>
       </article>
       <article class="app reveal" aria-labelledby="t-pd">
@@ -414,79 +443,197 @@
           <img src="/home/pairdown-rich.webp" width="1120" height="817" loading="lazy" decoding="async" alt="" />
         </a>
         <div class="app-body">
-          <span class="app-kind">Markdown 编辑器 · 网页 / macOS 预览版 · 开源</span>
-          <h3 id="t-pd"><a href="https://markdown.pairwise.site/lp/" data-meteor="markdown"><strong>Pairdown</strong><span class="arr" aria-hidden="true">↗</span><span class="sr">，产品介绍</span></a></h3>
-          <p>网页和 macOS 都能用的所见即所得 Markdown 编辑器：表格、公式、流程图直接编辑，文件始终是普通的 .md。</p>
-          <div class="ai-line"><span class="ai-tag">AI</span><p>66 个非合并提交里 45 个带 Claude 共著标记；一次 Web 部署跑过 680 项应用测试；30 万字符长文的单键耗时中位数从 115 ms 降到 44 ms。</p></div>
+          <span class="app-kind" data-i18n="pdKind">Markdown editor · Web / macOS preview · Open source</span>
+          <h3 id="t-pd"><a href="https://markdown.pairwise.site/lp/" data-meteor="markdown"><strong>Pairdown</strong><span class="arr" aria-hidden="true">↗</span><span class="sr" data-i18n="pdLink">, product page</span></a></h3>
+          <p data-i18n="pdDesc">A WYSIWYG Markdown editor for the web and macOS: edit tables, math, and flowcharts in place, and the file is always plain .md.</p>
+          <div class="ai-line"><span class="ai-tag">AI</span><p data-i18n="pdAi">45 of 66 non-merge commits carry a Claude co-author trailer; one web deploy runs 680 app tests; median keystroke time on a 300,000-character document dropped from 115 ms to 44 ms.</p></div>
           <div class="acts">
-            <a class="btn primary" href="https://markdown.pairwise.site/">在线体验</a>
-            <a class="btn" href="https://github.com/Joy-jinyu/md">GitHub 源码</a>
+            <a class="btn primary" href="https://markdown.pairwise.site/" data-i18n="pdTry">Try it online</a>
+            <a class="btn" href="https://github.com/Joy-jinyu/md" data-i18n="pdSource">Source on GitHub</a>
           </div>
         </div>
       </article>
     </div>
-    <a class="more" href="/work/">全部作品，以及每项的证据 →</a>
+    <a class="more" href="/work/" data-i18n="more">All work, with the evidence for each →</a>
   </section>
 
   <!-- 产出：数字取自 commander/intake/output-stats.md（截至 2026-12-03）和 /work/ 页 -->
   <section aria-labelledby="h-output">
-    <span class="eyebrow">产出</span>
-    <h2 id="h-output">AI 时代的产出</h2>
-    <p class="lede">2025 年 10 月以来每月的提交数。口径：按本人邮箱匹配作者，跨仓库未去重。</p>
+    <span class="eyebrow" data-i18n="outEyebrow">Output</span>
+    <h2 id="h-output" data-i18n="outTitle">Output in the AI era</h2>
+    <p class="lede" data-i18n="outLede">Commits per month since October 2025, counted by matching my email addresses as author, not deduplicated across repos.</p>
     <div class="output reveal">
       <figure class="chart">
-        <figcaption class="chart-head"><span>每月提交</span><span class="src">2025-10 至 2026-12-03</span></figcaption>
-        <ol class="bars" aria-label="每月提交数">
-          <li style="--v:2;--i:0"><span></span><b class="sr">2025 年 10 月 2 个</b></li>
-          <li style="--v:22;--i:1"><span></span><b class="sr">11 月 22 个</b></li>
-          <li style="--v:10;--i:2"><span></span><b class="sr">12 月 10 个</b></li>
-          <li style="--v:13;--i:3"><span></span><b class="sr">2026 年 1 月 13 个</b></li>
-          <li style="--v:18;--i:4"><span></span><b class="sr">2 月 18 个</b></li>
-          <li style="--v:58;--i:5"><span></span><b class="sr">3 月 58 个</b></li>
-          <li style="--v:29;--i:6"><span></span><b class="sr">4 月 29 个</b></li>
-          <li style="--v:20;--i:7"><span></span><b class="sr">5 月 20 个</b></li>
-          <li style="--v:24;--i:8"><span></span><b class="sr">6 月 24 个</b></li>
-          <li style="--v:45;--i:9"><span></span><b class="sr">7 月 45 个</b></li>
-          <li style="--v:26;--i:10"><span></span><b class="sr">8 月 26 个</b></li>
-          <li style="--v:38;--i:11"><span></span><b class="sr">9 月 38 个</b></li>
-          <li style="--v:32;--i:12"><span></span><b class="sr">10 月 32 个</b></li>
-          <li class="peak" style="--v:366;--i:13"><span></span><b aria-hidden="true">366</b><b class="sr">11 月 366 个</b></li>
-          <li class="part" style="--v:39;--i:14"><span></span><b class="sr">12 月截至 3 日 39 个</b></li>
+        <figcaption class="chart-head"><span data-i18n="chartTitle">Monthly commits</span><span class="src" data-i18n="chartRange">2025-10 to 2026-12-03</span></figcaption>
+        <ol class="bars" aria-label="Commits per month" data-i18n-label="barsLabel">
+          <li style="--v:2;--i:0"><span></span><b class="sr" data-i18n="bar0">October 2025: 2</b></li>
+          <li style="--v:22;--i:1"><span></span><b class="sr" data-i18n="bar1">November: 22</b></li>
+          <li style="--v:10;--i:2"><span></span><b class="sr" data-i18n="bar2">December: 10</b></li>
+          <li style="--v:13;--i:3"><span></span><b class="sr" data-i18n="bar3">January 2026: 13</b></li>
+          <li style="--v:18;--i:4"><span></span><b class="sr" data-i18n="bar4">February: 18</b></li>
+          <li style="--v:58;--i:5"><span></span><b class="sr" data-i18n="bar5">March: 58</b></li>
+          <li style="--v:29;--i:6"><span></span><b class="sr" data-i18n="bar6">April: 29</b></li>
+          <li style="--v:20;--i:7"><span></span><b class="sr" data-i18n="bar7">May: 20</b></li>
+          <li style="--v:24;--i:8"><span></span><b class="sr" data-i18n="bar8">June: 24</b></li>
+          <li style="--v:45;--i:9"><span></span><b class="sr" data-i18n="bar9">July: 45</b></li>
+          <li style="--v:26;--i:10"><span></span><b class="sr" data-i18n="bar10">August: 26</b></li>
+          <li style="--v:38;--i:11"><span></span><b class="sr" data-i18n="bar11">September: 38</b></li>
+          <li style="--v:32;--i:12"><span></span><b class="sr" data-i18n="bar12">October: 32</b></li>
+          <li class="peak" style="--v:366;--i:13"><span></span><b aria-hidden="true">366</b><b class="sr" data-i18n="bar13">November: 366</b></li>
+          <li class="part" style="--v:39;--i:14"><span></span><b class="sr" data-i18n="bar14">December, through the 3rd: 39</b></li>
         </ol>
         <div class="axis" aria-hidden="true"><span>2025-10</span><span>2026-12</span></div>
       </figure>
       <dl class="figs">
-        <div><dt>个提交，本机 11 个仓库，跨仓库未去重</dt><dd>742</dd></div>
-        <div><dt>个 GitHub 公开仓库，含 fork</dt><dd>12</dd></div>
-        <div><dt>个 PR 被上游项目合并</dt><dd>6</dd></div>
-        <div><dt>Pairdown 的非合并提交带 Claude 共著标记（45 / 66）</dt><dd>68<small>%</small></dd></div>
+        <div><dt data-i18n="fig0">commits across 11 local repos, not deduplicated</dt><dd>742</dd></div>
+        <div><dt data-i18n="fig1">public GitHub repos, forks included</dt><dd>12</dd></div>
+        <div><dt data-i18n="fig2">PRs merged into upstream projects</dt><dd>6</dd></div>
+        <div><dt data-i18n="fig3">of Pairdown's non-merge commits carry a Claude co-author trailer (45 / 66)</dt><dd>68<small>%</small></dd></div>
       </dl>
     </div>
   </section>
 
   <!-- 工作流：步骤名取自 /work/ 页「AI agent 工作流」，每步链到已发布的文章 -->
   <section aria-labelledby="h-flow">
-    <span class="eyebrow">做法</span>
-    <h2 id="h-flow">怎么用 AI 做产品</h2>
-    <p class="lede">四步走成一个圈：验收里发现的问题，写回第一步的规则。</p>
+    <span class="eyebrow" data-i18n="flowEyebrow">Method</span>
+    <h2 id="h-flow" data-i18n="flowTitle">How I build products with AI</h2>
+    <p class="lede" data-i18n="flowLede">Four steps that close into a loop: problems found during acceptance go back into the rules in step one.</p>
     <ol class="flow">
-      <li class="reveal"><h3>把要求写成规则</h3><p>审美和交互要求写成 AI 能照做、能检查的约束。</p><a href="/blog/ai-constraints/">把审美写成约束</a></li>
-      <li class="reveal"><h3>规则带出处</h3><p>macOS 系列 192 条规则，每条注明来自 HIG 原文还是系统实测。</p><a href="/blog/macos-hig/">像不像 Mac，拆成四类问题来查</a></li>
-      <li class="reveal"><h3>先计划，再让 agent 实现</h3><p>MarketDeck 先写了 16 份按日期的实施计划，agent 按 TDD 实现，提交前有脚本拦住交易接口和凭证。</p><a href="/work/#products">看两个产品的开发记录</a></li>
-      <li class="reveal"><h3>真浏览器验收</h3><p>实测 AI 写出的界面差在哪，给出验收方法，再把发现写回规则。</p><a href="/blog/ai-ui-taste/">AI 写得出界面，写不出分寸</a></li>
+      <li class="reveal"><h3 data-i18n="step1">Turn requirements into rules</h3><p data-i18n="step1Text">Write taste and interaction requirements as constraints AI can follow and check.</p><a href="/blog/ai-constraints/" data-i18n="step1Link">Writing taste down as constraints</a></li>
+      <li class="reveal"><h3 data-i18n="step2">Rules cite their sources</h3><p data-i18n="step2Text">The macOS series has 192 rules, each marked as coming from the HIG text or from testing the system.</p><a href="/blog/macos-hig/" data-i18n="step2Link">Does it feel like a Mac? Four questions to check</a></li>
+      <li class="reveal"><h3 data-i18n="step3">Plan first, then let the agent implement</h3><p data-i18n="step3Text">MarketDeck began with 16 dated implementation plans; the agent implemented them with TDD, and a pre-commit script blocks trading APIs and credentials.</p><a href="/work/#products" data-i18n="step3Link">See how both products were built</a></li>
+      <li class="reveal"><h3 data-i18n="step4">Acceptance in a real browser</h3><p data-i18n="step4Text">Measure where AI-written interfaces fall short, define how to check them, and write the findings back into the rules.</p><a href="/blog/ai-ui-taste/" data-i18n="step4Link">AI can write an interface, but not a sense of proportion</a></li>
     </ol>
   </section>
 
   <footer class="foot src">
-    <span>数字截至 2026-12-03，来自本地仓库与 GitHub 统计；每项的证据链接在作品页。</span>
-    <a href="/work/">去作品页核对</a>
+    <span data-i18n="footNote">Figures as of 2026-12-03, from local repos and GitHub stats; the evidence for each is linked on the Work page.</span>
+    <a href="/work/" data-i18n="footLink">Check them on the Work page</a>
   </footer>
 </main>
 
-<div class="toolbar" role="toolbar" aria-label="页面工具">
-<button class="tb theme" id="theme" type="button" aria-label="切换明暗"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg></button>
+<div class="toolbar" role="toolbar" aria-label="Page tools" data-i18n-label="toolbar">
+<button class="tb theme" id="theme" type="button" aria-label="Toggle light and dark"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg></button>
 <a class="tb gh" href="https://github.com/Joy-jinyu" aria-label="GitHub" rel="me"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
 </div>
+<script>
+  // 首页中文字典。英文直接写在 HTML 里（不跑 JS 的爬虫读到的就是英文），中文按 data-i18n* 的键替换；ld* 是 JSON-LD 的字段
+  (() => {
+  const zh = {
+    title: "Pairwise · Joy｜AI 时代的设计与前端",
+    desc: "Pairwise 是 Joy 的个人站：AI 时代的设计与前端。这里有 AI 应用开发博客、前端技术笔记和简历。",
+    rss: "Pairwise 博客",
+    locale: "zh_CN",
+    ldSite: "Joy 的个人站：AI 应用前端工程简历、AI 应用开发博客和前端技术笔记。",
+    ldJob: "AI 应用前端工程师",
+    ldPerson: "9 年 Web 前端经验，负责金融 AI Agent 平台的前端基建与对话核心链路。",
+    ldSchool: "成都东软学院",
+    ldApp: "Joy 做的所见即所得 Markdown 编辑器：文档保持纯 .md 文件，支持表格、公式、Mermaid 图，可选 GitHub 同步。",
+    ldKnows5: "LLM 应用前端",
+    ldKnows6: "前端工程化",
+    ldKnows7: "性能优化",
+    pitch: "AI Agent 界面工程师：做 AI 产品的界面，也用 AI agent 把产品做出来。有做出来的作品，也有可以照着用的方法。",
+    navLabel: "站点导航",
+    navHome: "首页",
+    work: "作品",
+    navBlog: "文章",
+    navNotes: "笔记",
+    navResume: "简历",
+    cue: "作品、产出和做法",
+    appsTitle: "两个做出来的产品，AI 都在里面",
+    appsLede: "大部分实现由 AI agent 完成，规则、测试和验收由我来定。截图来自真实运行的界面。",
+    mdKind: "行情工作台 · macOS · iOS（模拟器） · 网页 · 截图为演示数据",
+    mdLink: "，打开落地页",
+    mdDesc: "按你自己的规则选股、自动跟踪进出的行情工作台。Rust 算价位，AI 写解读和策略；只读，不下单。",
+    mdAi: "一句话让 AI 用现成的 14 种条件写选股策略；操作建议的价位由规则算出，AI 只能在里面挑结论。开发上 agent 负责 TDD 实现，人负责方向与验收：约 25 天、205 个提交、426 个 Rust 测试。",
+    pdKind: "Markdown 编辑器 · 网页 / macOS 预览版 · 开源",
+    pdLink: "，产品介绍",
+    pdDesc: "网页和 macOS 都能用的所见即所得 Markdown 编辑器：表格、公式、流程图直接编辑，文件始终是普通的 .md。",
+    pdAi: "66 个非合并提交里 45 个带 Claude 共著标记；一次 Web 部署跑过 680 项应用测试；30 万字符长文的单键耗时中位数从 115 ms 降到 44 ms。",
+    pdTry: "在线体验",
+    pdSource: "GitHub 源码",
+    more: "全部作品，以及每项的证据 →",
+    outEyebrow: "产出",
+    outTitle: "AI 时代的产出",
+    outLede: "2025 年 10 月以来每月的提交数。口径：按本人邮箱匹配作者，跨仓库未去重。",
+    chartTitle: "每月提交",
+    chartRange: "2025-10 至 2026-12-03",
+    barsLabel: "每月提交数",
+    bar0: "2025 年 10 月 2 个",
+    bar1: "11 月 22 个",
+    bar2: "12 月 10 个",
+    bar3: "2026 年 1 月 13 个",
+    bar4: "2 月 18 个",
+    bar5: "3 月 58 个",
+    bar6: "4 月 29 个",
+    bar7: "5 月 20 个",
+    bar8: "6 月 24 个",
+    bar9: "7 月 45 个",
+    bar10: "8 月 26 个",
+    bar11: "9 月 38 个",
+    bar12: "10 月 32 个",
+    bar13: "11 月 366 个",
+    bar14: "12 月截至 3 日 39 个",
+    fig0: "个提交，本机 11 个仓库，跨仓库未去重",
+    fig1: "个 GitHub 公开仓库，含 fork",
+    fig2: "个 PR 被上游项目合并",
+    fig3: "Pairdown 的非合并提交带 Claude 共著标记（45 / 66）",
+    flowEyebrow: "做法",
+    flowTitle: "怎么用 AI 做产品",
+    flowLede: "四步走成一个圈：验收里发现的问题，写回第一步的规则。",
+    step1: "把要求写成规则",
+    step1Text: "审美和交互要求写成 AI 能照做、能检查的约束。",
+    step1Link: "把审美写成约束",
+    step2: "规则带出处",
+    step2Text: "macOS 系列 192 条规则，每条注明来自 HIG 原文还是系统实测。",
+    step2Link: "像不像 Mac，拆成四类问题来查",
+    step3: "先计划，再让 agent 实现",
+    step3Text: "MarketDeck 先写了 16 份按日期的实施计划，agent 按 TDD 实现，提交前有脚本拦住交易接口和凭证。",
+    step3Link: "看两个产品的开发记录",
+    step4: "真浏览器验收",
+    step4Text: "实测 AI 写出的界面差在哪，给出验收方法，再把发现写回规则。",
+    step4Link: "AI 写得出界面，写不出分寸",
+    footNote: "数字截至 2026-12-03，来自本地仓库与 GitHub 统计；每项的证据链接在作品页。",
+    footLink: "去作品页核对",
+    toolbar: "页面工具",
+    toDark: "切换到深色",
+    toLight: "切换到浅色"
+  }
+  const en = { toDark: 'Switch to dark', toLight: 'Switch to light' }
+  const slots = [['i18n', null], ['i18n-label', 'aria-label'], ['i18n-content', 'content'], ['i18n-title', 'title']]
+  const items = slots.flatMap(([name, attr]) => [...document.querySelectorAll(`[data-${name}]`)].map((el) =>
+    ({ el, attr, key: el.getAttribute(`data-${name}`), en: attr ? el.getAttribute(attr) : el.textContent })))
+  const ld = document.getElementById('ld'), ldEn = ld.textContent
+  const isZh = () => document.documentElement.lang === 'zh-CN'
+  function apply() {
+    const zhOn = isZh()
+    for (const { el, attr, key, en: text } of items) {
+      const v = zhOn ? zh[key] : text
+      if (attr) el.setAttribute(attr, v)
+      else el.textContent = v
+    }
+    if (!zhOn) { ld.textContent = ldEn; return }
+    const data = JSON.parse(ldEn), [site, person, app] = data['@graph']
+    site.description = zh.ldSite; site.inLanguage = 'zh-CN'
+    person.jobTitle = zh.ldJob; person.description = zh.ldPerson; person.alumniOf.name = zh.ldSchool
+    person.knowsAbout = person.knowsAbout.map((v, i) => zh['ldKnows' + i] || v)
+    app.description = zh.ldApp
+    ld.textContent = JSON.stringify(data, null, 2)
+  }
+  window.i18n = (key) => (isZh() ? zh : en)[key]
+  // 以后加语言入口时直接调用；会记住选择
+  window.setLang = (lang) => {
+    if (lang !== 'zh' && lang !== 'en') return
+    try { localStorage.setItem('pairwise-lang', lang) } catch (e) {}
+    const u = new URL(location.href)
+    if (u.searchParams.has('lang')) { u.searchParams.delete('lang'); history.replaceState(history.state, '', u) }
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'
+    apply()
+    if (typeof syncChrome === 'function') syncChrome()
+  }
+  try { if (isZh()) apply() } finally { document.documentElement.classList.remove('i18n-wait') }
+  })()
+</script>
 <div class="cursor you" id="you"><svg viewBox="0 0 17 17"><path d="M2 1.6 15 7.8 8.9 9.4 6.6 15.4z" fill="#f4f4ef" stroke="#0b0c0e" stroke-width="1.1" stroke-linejoin="round"/></svg><b>Joy</b></div>
 <div class="cursor ai" id="ai"><svg viewBox="0 0 17 17"><path d="M2 1.6 15 7.8 8.9 9.4 6.6 15.4z" fill="#3ee6d2" stroke="#00231f" stroke-width="1.1" stroke-linejoin="round"/></svg><b>AI</b></div>
 <script>
@@ -882,7 +1029,7 @@
   function syncChrome() {
     const light = document.documentElement.dataset.theme === 'light'
     document.querySelector('meta[name="theme-color"]').content = light ? '#f6f6f3' : '#050608'
-    themeBtn.setAttribute('aria-label', light ? '切换到深色' : '切换到浅色')
+    themeBtn.setAttribute('aria-label', i18n(light ? 'toDark' : 'toLight'))
   }
   syncChrome()
   // 没手动选过主题时，系统外观在运行中切换要当场跟上（TYPE-20）
