@@ -343,6 +343,23 @@
   .js .reveal.in { opacity: 1; transform: none; }
   @media (prefers-reduced-motion: reduce) { .js .reveal { transform: none; transition: opacity 0.35s linear; } }
 
+  /*
+   * 滚动入场：每屏从视口底部进来时 0.92，顶边到视口中部时 100%，底边从中部滚到顶时再缩回 0.92，跟滚动位置连续联动。
+   * 进场动画走 scale 属性、离场走 transform，两者相乘互不覆盖；首屏只有离场。固定定位的画布、工具栏、光标、流星都在 body 下，不受 transform 影响。
+   * 不支持滚动驱动动画的浏览器没有效果，不做 JS 兜底
+   */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .hero { transform-origin: 50% 100%; animation: screen-out linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+      .content > section {
+        animation: screen-in linear both, screen-out linear both; animation-timeline: view(), view();
+        animation-range: cover 0% cover 50vh, cover calc(100% - 50vh) cover 100%;
+      }
+      @keyframes screen-in { from { scale: 0.92; } to { scale: 1; } }
+      @keyframes screen-out { from { transform: none; } to { transform: scale(0.92); } }
+    }
+  }
+
   /* 触控：布局不变，只把点按区放到 44（PTR-18、HIG 触控目标） */
   @media (pointer: coarse) {
     .tb { width: 44px; height: 44px; }
