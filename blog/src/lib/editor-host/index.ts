@@ -8,7 +8,6 @@ import { emitAiActivity } from '../ai-bridge'
 import type { DeltaKind } from '../ai-chat'
 import { loadAi, onAiChange, openAiSettings } from '../ai-settings'
 import { checkMermaid, renderMermaid } from '../mermaid-render'
-import { complete } from './ai'
 import { currentLogin, isAuthError, login, logout, mine, submit } from './github'
 import { addImage, addSvg, toBase64, urlOf } from './media'
 
@@ -89,10 +88,12 @@ function attach(player: Player) {
       // 进度同时广播给页面上的小猫，事件约定见 ../ai-bridge.ts；请求发出前就被拦下的（比如正文还是空的）不算
       let sent = false
       try {
-        const onDelta = (phase: DeltaKind, text: string) => {
-          emit('ai.delta', { id, kind: phase, text })
+        const onDelta = (phase: DeltaKind, text: string, replace?: boolean) => {
+          emit('ai.delta', replace ? { id, kind: phase, text, replace } : { id, kind: phase, text })
           emitAiActivity({ id: run, task: kind, phase, text })
         }
+        // AI SDK 第一次用 AI 时才加载，不拖慢编辑器首屏
+        const { complete } = await import('./ai')
         const result = await complete(config, task as AiTask, ctrl.signal, onDelta, {
           checkMermaid: async (code) => {
             try {

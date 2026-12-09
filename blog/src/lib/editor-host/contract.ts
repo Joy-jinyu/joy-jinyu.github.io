@@ -85,8 +85,11 @@ export type HostEvents = {
   'auth.changed': Login
   'ai.changed': AiStatus
   'contrib.progress': { step: SubmitStep; state: 'active' | 'done' }
-  /** 生成过程：reasoning 是模型的思考过程（有的模型没有），content 是正在写出的内容 */
-  'ai.delta': { id: string; kind: 'reasoning' | 'content'; text: string }
+  /**
+   * 生成过程：reasoning 是模型的思考过程（有的模型没有），content 是正在写出的内容。
+   * 一般是接在后面的一片；replace 为真时 text 是到目前为止的整段内容（起稿、起标题的预览偶尔需要重排）
+   */
+  'ai.delta': { id: string; kind: 'reasoning' | 'content'; text: string; replace?: boolean }
 }
 
 /**

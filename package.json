@@ -8,20 +8,24 @@
     "build": "astro build --root notes",
     "build:blog": "astro build --root blog",
     "package:editor": "bash scripts/package-editor.sh",
+    "test:blog": "node --test --import ./blog/tests/resolve-ts.mjs 'blog/tests/*.test.ts'",
     "preview": "python3 -m http.server 4173 --directory public",
     "deploy": "bash deploy-gh.sh",
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "license": "ISC",
   "dependencies": {
+    "@ai-sdk/openai-compatible": "3.0.94",
     "@astrojs/markdown-satteri": "0.4.3",
     "@astrojs/mdx": "8.0.3",
     "@astrojs/rss": "4.0.19",
     "@astrojs/sitemap": "^3.7.3",
     "@astrojs/starlight": "0.42.6",
+    "ai": "7.0.181",
     "astro": "7.3.8",
     "astro-expressive-code": "0.44.2",
     "mermaid": "12.3.0",
-    "sax": "1.6.1"
+    "sax": "1.6.1",
+    "zod": "4.6.7"
   }
 }
