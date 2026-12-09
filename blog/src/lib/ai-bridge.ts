@@ -3,7 +3,7 @@
  * 博客页由 Base.astro 装上；简历页没有博客代码，pet-ai.js 在隐藏的同源 iframe 里加载 /blog/ai-bridge/，
  * 用 iframe.contentWindow.pairwiseAi（同一标签页里同源的 frame 共用 sessionStorage，读得到访客存的配置）。
  */
-import { chat, type ChatMessage, type DeltaKind } from './ai-chat'
+import type { ChatMessage, DeltaKind } from './ai-chat'
 import { loadAi, onAiChange, openAiSettings } from './ai-settings'
 
 /**
@@ -53,6 +53,8 @@ export function installAiBridge() {
       const ctrl = new AbortController()
       if (signal?.aborted) ctrl.abort()
       signal?.addEventListener('abort', () => ctrl.abort(), { once: true })
+      // AI SDK 等真要对话时再加载：本模块挂在每个博客页上
+      const { chat } = await import('./ai-chat')
       return chat(config, messages, ctrl.signal, onDelta ?? (() => {}))
     },
   }

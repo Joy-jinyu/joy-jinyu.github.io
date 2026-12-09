@@ -76,6 +76,30 @@ test("the thinking panel can be opened again while the text streams", async () =
   expect(seen).toEqual({ collapsed: true, reopened: true, stays: true });
 });
 
+// 起标题的预览偶尔要整段重排（宿主按结构化结果重新排版），replace 的增量换掉已有内容，不接在后面。
+test("a replace delta swaps the streamed text instead of appending", async () => {
+  let app!: App;
+  const seen: Record<string, boolean> = {};
+  app = await open("../App.tsx", {
+    ...WIDE,
+    storage: withDraft(READY_DRAFT),
+    host: {
+      handlers: signedIn({
+        "ai.complete": async (task: Task) => {
+          await app.host.send("ai.delta", { id: task.id, kind: "content", text: "摘要：先到的摘要" });
+          await app.host.send("ai.delta", { id: task.id, kind: "content", text: "标题：重排后的标题\n摘要：先到的摘要", replace: true });
+          seen.replaced = app.shows("id:ai-stream-content >> text:标题：重排后的标题") && app.shows("id:ai-stream-content >> text:/摘要：先到的摘要/");
+          seen.notAppended = app.count("text:/先到的摘要/") === 1;
+          return { titles: ["标题甲"], description: "摘要", tags: [] };
+        },
+      }),
+    },
+  });
+  await app.press("role:button[起标题和摘要…]");
+  await app.waitFor("id:ai-meta-dialog >> text:标题甲");
+  expect(seen).toEqual({ replaced: true, notAppended: true });
+});
+
 test("停止 cancels the run, keeps the body, and ignores the late result", async () => {
   let app!: App;
   let id = "";

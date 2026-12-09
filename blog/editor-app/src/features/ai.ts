@@ -71,10 +71,14 @@ export function followAiDeltas() {
   cleanup(closeAi);
   on("ai.delta", (delta) => {
     const s = stream();
-    if (!s || !isDelta(delta) || delta.id !== s.id || !delta.text) return;
+    if (!s || !isDelta(delta) || delta.id !== s.id || (!delta.text && !delta.replace)) return;
     const at = Date.now();
     now.set(at);
-    stream.set(delta.kind === "reasoning" ? { ...s, reasoning: s.reasoning + delta.text } : { ...s, content: s.content + delta.text, lastDelta: at });
+    stream.set(
+      delta.kind === "reasoning"
+        ? { ...s, reasoning: s.reasoning + delta.text }
+        : { ...s, content: delta.replace ? delta.text : s.content + delta.text, lastDelta: at },
+    );
   });
 }
 
