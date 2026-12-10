@@ -1,0 +1,194 @@
+/*
+ * 作品页独有的样式。token、顶栏、.card / .pill / .badge 都来自 /resume/resume.css（简历页共用，这里只覆盖本页）。
+ * 排版和首页成果区同一个思路：大标题 + 右侧说明分栏，不用编号小标题和贯穿的分隔线；内容不装盒子，截图放在带极光底色的展台上
+ */
+
+.wk-main { padding-top: 96px; }
+.wk-hero { max-width: 820px; }
+.wk-h1 { position: relative; z-index: 0; margin: 0; font-size: clamp(40px, 5.6vw, 68px); line-height: 1.1; font-weight: 700; letter-spacing: -.03em; text-wrap: balance; }
+.wk-lead { margin: 24px 0 0; max-width: 40em; font-size: 18px; line-height: 1.75; }
+.wk-toc { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* 分节头：左标题、右说明压在标题底线上 */
+.wk-sec { margin-top: clamp(72px, 8vw, 112px); }
+.sec + .sec.wk-sec { margin-top: clamp(72px, 8vw, 112px); }
+.wk-sec .sec-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px 48px; align-items: end; }
+.wk-sec .sec-head h2 { font-size: clamp(28px, 3.4vw, 44px); line-height: 1.2; letter-spacing: -.02em; }
+.wk-intro { margin: 0; max-width: 34em; font-size: 15px; line-height: 1.75; text-wrap: pretty; }
+.wk-sec > .sec-body { margin-top: clamp(40px, 5vw, 64px); }
+
+.wk-sec .card-title { margin: 0; }
+.wk-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge.wk-warn { background: rgba(var(--warning-rgb), .16); color: var(--foreground); }
+.wk-one { margin: 0; font-size: var(--fs-s2); line-height: 1.75; }
+.wk-one code, .wk-dl code { font-family: var(--mono); font-size: .9em; padding: 1px 5px; border-radius: 5px; background: rgba(var(--foreground-rgb), .06); }
+.wk-ai { display: inline-grid; place-items: center; height: 18px; padding: 0 6px; border-radius: 6px; background: rgba(var(--primary-rgb), .16); color: var(--foreground); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+.wk-role-line { margin: 0; font-size: var(--fs-l1); line-height: 1.7; color: var(--muted-foreground); }
+.wk-role-line .wk-ai { margin-right: 4px; }
+.wk-note { margin: 0; font-size: var(--fs-l1); line-height: 1.7; color: var(--muted-foreground); }
+
+/* 证据链接：下划线用主色，字用前景色，保证浅色主题下的对比度 */
+.wk-ev { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--fs-l1); align-content: flex-start; }
+.wk-ev a { text-decoration: underline; text-decoration-color: rgba(var(--primary-rgb), .45); text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-color var(--ease-fast), color var(--ease-fast); }
+.wk-ev a:hover { text-decoration-color: currentColor; }
+/* 不是链接的那条是数据来源说明，降成灰字单独一行 */
+.wk-ev li:not(:has(a)) { flex-basis: 100%; color: var(--muted-foreground); }
+.card .acts { margin-top: 4px; }
+
+/* 卡片去掉外框和底色：内容直接压在画布上，靠留白分组 */
+.wk-main .card { height: auto; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.wk-main .card::before { display: none; }
+.wk-main .card:hover { box-shadow: none; border-color: transparent; }
+
+/* 主打产品：一个产品一整行，文字 5 栏 + 展台 7 栏，第二个镜像 */
+.wk-stack { display: flex; flex-direction: column; gap: clamp(72px, 9vw, 120px); }
+.card.wk-feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 64px); align-items: start; }
+.card.wk-feature + .card.wk-feature { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.card.wk-feature + .card.wk-feature .wk-shots { order: -1; }
+.wk-feature-text { display: flex; flex-direction: column; gap: 16px; }
+.wk-feature .card-title { font-size: clamp(30px, 3vw, 40px); line-height: 1.1; letter-spacing: -.02em; }
+/* AI 的角色：不装色块，一条细线隔开 */
+.wk-role { padding-top: 16px; border-top: 1px solid var(--line); }
+.wk-role-h { margin: 0 0 10px; display: flex; align-items: center; gap: 6px; font-size: var(--fs-l1); font-weight: 600; }
+.wk-dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; font-size: var(--fs-l1); line-height: 1.7; }
+.wk-dl dt { font-weight: 600; white-space: nowrap; }
+.wk-dl dd { margin: 0; color: var(--muted-foreground); }
+
+/* 展台：截图组放在一块带主色微光的底板上；主图接首页的「半真实」镜像（/home/mirrors.*），点开仍是真截图 */
+.wk-shots {
+  display: grid; gap: 14px; align-content: start; padding: clamp(14px, 2.2vw, 26px); border-radius: 24px;
+  background: radial-gradient(90% 110% at 0% 0%, rgba(var(--primary-rgb), .16), transparent 60%), radial-gradient(70% 90% at 100% 100%, rgba(var(--primary-rgb), .06), transparent 62%), rgba(var(--foreground-rgb), .025);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.wk-shots-md { grid-template-columns: minmax(0, 1fr) minmax(0, .4fr); }
+.wk-shots-md .wk-shot-main { grid-column: 1 / -1; }
+.wk-shots-pd { grid-template-columns: minmax(0, 1fr) minmax(0, .4fr); }
+.wk-shots-pd .wk-shot:first-child { grid-column: 1 / -1; }
+.wk-shot { margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; --mirror-top: 0px; }
+.wk-shot a {
+  display: block; border-radius: 12px; overflow: hidden; background: var(--muted-bg);
+  box-shadow: 0 0 0 1px rgba(var(--foreground-rgb), .08), 0 18px 40px -22px rgba(0, 0, 0, .45);
+  transition: box-shadow var(--ease-fast), transform .3s cubic-bezier(.2,.9,.3,1.3);
+}
+.wk-shot a:hover { box-shadow: 0 0 0 1px rgba(var(--primary-rgb), .5), 0 22px 44px -22px rgba(0, 0, 0, .5); transform: translateY(-2px); }
+.wk-shot img { display: block; width: 100%; height: auto; }
+/* 第二行两张图等高：手机图宽高比 = .4 ÷ 旁边截图的高宽比（MarketDeck 1600×1075、Pairdown 1440×1050） */
+.wk-shots-md .wk-shot-phone a { aspect-ratio: .595; }
+.wk-shots-pd .wk-shot-phone a { aspect-ratio: .549; }
+.wk-shot-phone img { height: 100%; object-fit: cover; object-position: top; }
+.wk-shot figcaption { font-size: 12px; line-height: 1.5; color: var(--muted-foreground); }
+
+/* 工具链、站内功能：栏目不装盒子，顶上一小段主色短线代替卡片边 */
+.wk-grid { align-items: start; gap: 48px 40px; }
+.wk-grid > .card { display: flex; flex-direction: column; gap: 14px; padding-top: 22px; }
+.wk-grid > .card::after { content: ""; position: absolute; left: 0; top: 0; width: 24px; height: 2px; border-radius: 1px; background: var(--primary); }
+
+/* modelgate 请求流程 */
+.wk-flow { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0; }
+.wk-flow li { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 8px 12px 8px 28px; }
+.wk-flow li::before { content: ""; position: absolute; left: 10px; top: 16px; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 4px rgba(var(--primary-rgb), .14); }
+.wk-flow li + li::after { content: ""; position: absolute; left: 13px; top: -4px; height: 20px; border-left: 1px solid rgba(var(--primary-rgb), .4); }
+.wk-flow-k { font-size: var(--fs-l1); font-weight: 600; }
+.wk-flow-v { font-size: 12px; color: var(--muted-foreground); }
+
+/* 工作流五步 */
+.wk-steps { margin: 0; padding: 0; list-style: none; counter-reset: st; display: flex; flex-wrap: wrap; gap: 6px; }
+.wk-steps li { counter-increment: st; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 6px; border-radius: 999px; background: rgba(var(--primary-rgb), .08); font-size: var(--fs-l1); }
+.wk-steps li::before { content: counter(st); display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: rgba(var(--primary-rgb), .16); color: var(--foreground); font: 600 11px/1 var(--mono); }
+
+/* 开源贡献：去掉外框，只留行间细线，悬停整行微亮 */
+.wk-oss { margin: 0; padding: 0; list-style: none; }
+.wk-oss-row { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto 72px; align-items: center; gap: 16px; padding: 16px 12px; margin: 0 -12px; border-radius: 12px; font-size: var(--fs-s2); transition: background-color var(--ease-fast); }
+.wk-oss-row + .wk-oss-row { box-shadow: 0 -1px 0 var(--line); }
+.wk-oss-row:hover { background: rgba(var(--foreground-rgb), .035); }
+.wk-oss-repo { font-size: 13px; font-weight: 600; }
+.wk-oss-desc { line-height: 1.6; }
+.wk-oss-tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(var(--primary-rgb), .14); white-space: nowrap; }
+.wk-oss-tag:empty { visibility: hidden; }
+.wk-oss-link { justify-self: end; font-size: 13px; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(var(--primary-rgb), .7); text-underline-offset: 3px; }
+
+/*
+ * 入场：每块进视口时（work.js 给 [data-sec] 加 .in），里面按「标题 → 说明」「文字逐项 + 展台」「栏目依次」「列表逐行」出来。
+ * 单个元素 0.5 s 封顶，错开靠 delay，减少动态效果时只淡入
+ */
+.js .wk-sec[data-sec] > .sec-head > *,
+.js .wk-feature[data-sec] .wk-feature-text > *, .js .wk-feature[data-sec] .wk-shots,
+.js .wk-grid[data-sec] > .card, .js .wk-oss[data-sec] > li {
+  opacity: 0; translate: 0 18px; transition: opacity .5s cubic-bezier(.22, 1, .36, 1), translate .5s cubic-bezier(.22, 1, .36, 1); transition-delay: var(--d, 0ms);
+}
+.js .wk-feature[data-sec] .wk-shots { translate: 0 32px; }
+.js .wk-sec.in > .sec-head > *,
+.js .wk-feature.in .wk-feature-text > *, .js .wk-feature.in .wk-shots,
+.js .wk-grid.in > .card, .js .wk-oss.in > li { opacity: 1; translate: none; }
+.wk-sec > .sec-head > :nth-child(2) { --d: 120ms; }
+.wk-feature .wk-shots { --d: 60ms; }
+.wk-feature-text > :nth-child(2) { --d: 60ms; }
+.wk-feature-text > :nth-child(3) { --d: 120ms; }
+.wk-feature-text > :nth-child(4) { --d: 180ms; }
+.wk-feature-text > :nth-child(5) { --d: 240ms; }
+.wk-feature-text > :nth-child(n+6) { --d: 300ms; }
+.wk-grid > .card:nth-child(2) { --d: 90ms; }
+.wk-grid > .card:nth-child(3) { --d: 180ms; }
+.wk-oss > li:nth-child(2) { --d: 50ms; }
+.wk-oss > li:nth-child(3) { --d: 100ms; }
+.wk-oss > li:nth-child(4) { --d: 150ms; }
+.wk-oss > li:nth-child(5) { --d: 200ms; }
+.wk-oss > li:nth-child(6) { --d: 250ms; }
+.wk-oss > li:nth-child(n+7) { --d: 300ms; }
+@media (prefers-reduced-motion: reduce) {
+  .js .wk-sec[data-sec] > .sec-head > *,
+  .js .wk-feature[data-sec] .wk-feature-text > *, .js .wk-feature[data-sec] .wk-shots,
+  .js .wk-grid[data-sec] > .card, .js .wk-oss[data-sec] > li { translate: none; transition: opacity .35s linear; transition-delay: 0ms; }
+}
+
+@media (max-width: 900px) {
+  .wk-sec .sec-head { grid-template-columns: minmax(0, 1fr); }
+  .card.wk-feature, .card.wk-feature + .card.wk-feature { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .card.wk-feature + .card.wk-feature .wk-shots { order: 0; }
+}
+@media (max-width: 640px) {
+  .wk-main { padding-top: 48px; }
+  .wk-lead { font-size: 16px; }
+  .wk-shots { border-radius: 18px; }
+  .wk-dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .wk-dl dd + dt { margin-top: 8px; }
+  .wk-shots-pd { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .wk-shots-pd .wk-shot:not(.wk-shot-phone) { display: none; }
+  .wk-shots-pd .wk-shot-phone { max-width: 260px; }
+  .wk-shots-pd .wk-shot-phone a { aspect-ratio: auto; }
+  .wk-oss-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 14px 12px; }
+  .wk-oss-desc { grid-column: 1 / -1; grid-row: 2; }
+  .wk-oss-tag { grid-column: 1; grid-row: 3; justify-self: start; }
+  .wk-oss-link { grid-column: 2; grid-row: 1; }
+  .wk-oss-tag:empty { display: none; }
+}
+
+/* 直接压在画布底色上的说明文字：简历 token 的 muted 在浅色画布上只有 4.29:1，这里加深到 4.5:1 以上 */
+.wk-lead, .wk-intro { color: rgba(var(--foreground-rgb), .68); }
+
+/* ---------- 细节 ---------- */
+/* 大标题后半句：去掉简历页那条粗色块，改用主色字；浅色下用深一档的青（--brand-2），大字号对比度够 3:1 */
+.wk-h1 .hl { color: var(--brand-2); }
+.wk-h1 .hl::after { display: none; }
+/* 目录：细描边轻按钮，悬停才露底色 */
+.wk-toc .pill { height: 32px; padding: 0 14px; background: none; border: 1px solid var(--line-hi); font-weight: 500; color: var(--muted-foreground); }
+.wk-toc .pill:hover { background: rgba(var(--foreground-rgb), .05); color: var(--foreground); }
+/* 标签行：普通标签是一行用「·」隔开的小字，只有提醒类保留色块 */
+.wk-badges { align-items: center; gap: 0; font-size: 12px; }
+.wk-badges .badge { padding: 0; background: none; font-size: 12px; }
+.wk-badges .badge:not(.wk-warn) + .badge:not(.wk-warn)::before { content: "·"; margin: 0 8px; }
+.wk-badges .badge.wk-warn { margin-left: 10px; padding: 2px 8px; border-radius: 999px; background: rgba(var(--warning-rgb), .14); font-size: 11px; }
+/* 按钮行：每项只留一个实心主按钮，次要操作降成带细下划线的文字链接，Pairdown 四个操作排得下一行。
+ * 文字链接按行内排版：弹性布局会把 ↗ 当成单独一块，下划线在它前面断开 */
+.wk-main .acts { gap: 4px 6px; }
+.wk-main .acts .pill { height: 34px; padding: 0 14px; }
+.wk-main .acts .pill.ghost {
+  display: inline-block; line-height: 34px; padding: 0 8px; background: none; font-weight: 500; text-decoration: underline; text-decoration-color: var(--line-hi);
+  text-decoration-thickness: 1px; text-underline-offset: 5px; transition: text-decoration-color var(--ease-fast);
+}
+.wk-main .acts .pill.ghost:first-child { padding-left: 0; }
+/* 箭头前补一个不换行空格而不是 margin：margin 那段不画下划线 */
+.wk-main .acts .pill.ghost > [aria-hidden]::before { content: "\00a0"; }
+.wk-main .acts .pill.ghost:hover { transform: none; background: none; text-decoration-color: currentColor; }
+/* 页脚：本页不要贯穿整页的分隔线，简历页的页脚不动 */
+.wk-main + .foot { border-top: 0; background: none; }

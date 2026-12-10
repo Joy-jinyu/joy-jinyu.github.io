@@ -1,0 +1,1 @@
+var e={title:80,description:140,tags:5,tag:20,bodyBytes:491520,images:10,imageBytes:2097152},t=`/blog/contrib-images/`,n=e=>new TextEncoder().encode(e).length;export{t as n,n as r,e as t};
